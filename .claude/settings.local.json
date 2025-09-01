@@ -6,7 +6,10 @@
       "Bash(python:*)",
       "Bash(pip install:*)",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(chmod:*)",
+      "Bash(scriptsrun_runner.bat)",
+      "Bash(cmd /c:*)"
     ],
     "deny": [],
     "ask": []

@@ -8,24 +8,33 @@
 ## Progress Tracking
 
 <!--AUTO:BEGIN-->
-**Milestone**: v0.1 | **Progress**: 20%
+**Milestone**: v0.2 | **Progress**: 20%
 **Status**: done: 1, doing: 1, todo: 3
 
 ### Recent Activity
-- [2025-09-01] Created project structure and visualization system
-- [2025-09-01] Set up STATUS.md auto-update system
+- [2025-09-01] Implemented persistent memory system (SQLite)
+- [2025-09-01] Added self.patch system with L2 approval guards
+- [2025-09-01] Created direct runner scripts for quick launch
+
+### System Status
+- **Latest Backup**: backup-20250901-1411.zip (0.0MB, 2025-09-01 14:11)
+- **Memory System**: KV: 1, Notes: 2, Events: 14
+- **Approvals Pending**: 1 L2 items
 
 ### File Changes (Last 10)
-- scripts/gen_status.py
-- evals/smoke.yaml
-- exports/backup-20250901-1309.zip
+- exports/backup-20250901-1411.zip
+- prompts/system.md
+- extensions/memory.py
+- extensions/test.py
+- extensions\__pycache__/memory.cpython-312.pyc
+- extensions\__pycache__/test.cpython-312.pyc
 - STATUS.md
 - RUNLOG.md
 - CHANGELOG.md
 - tasks.json
 
 ### Approvals Required (L2)
-- None pending
+- prompts/system.md (L2)
 
 <!--AUTO:END-->
 
@@ -46,6 +55,35 @@ ai-lee/
 └── scripts/        (utility scripts)
 ```
 
+## Ready Commands
+
+### Quick Launch (Direct Runner)
+```bash
+# Windows
+scripts\run_runner.bat
+
+# Linux/macOS  
+./scripts/run_runner.sh
+```
+
+### Development Commands
+```bash
+# Test memory system
+python scripts/test_memory.py
+
+# Test patch system
+python scripts/test_patch.py
+
+# Run all evaluations
+python run_evals.py
+
+# Generate status update
+python scripts/gen_status.py
+
+# Create backup
+python export_backup.py
+```
+
 ## Key Files
 - `STATUS.md` - This status file
 - `RUNLOG.md` - Execution log
@@ -54,3 +92,4 @@ ai-lee/
 - `scripts/gen_status.py` - Status generator
 - `run_evals.py` - Smoke test runner
 - `export_backup.py` - Backup system
+- `agent_runner.py` - Core agent with self-patch system

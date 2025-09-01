@@ -7,6 +7,7 @@ Automatically updates the <!--AUTO:BEGIN--> to <!--AUTO:END--> section in STATUS
 import json
 import os
 import sys
+import glob
 from datetime import datetime
 from pathlib import Path
 
@@ -39,9 +40,57 @@ def get_recent_changes():
     return changes[-10:]  # Return last 10 changes
 
 def get_pending_approvals():
-    """Get pending L2 approvals (placeholder)"""
-    # This would check for any L2 approval requests
-    return []
+    """Get pending L2 approvals from patch queue"""
+    approvals = []
+    queue_dir = "vault/patch_queue"
+    
+    if not os.path.exists(queue_dir):
+        return approvals
+        
+    try:
+        for filename in os.listdir(queue_dir):
+            if filename.endswith('.json'):
+                with open(os.path.join(queue_dir, filename)) as f:
+                    patch = json.load(f)
+                    if patch.get('approval_level') == 'L2':
+                        approvals.append(f"{patch['file_path']} (L2)")
+    except Exception as e:
+        print(f"Warning: Error reading patch queue: {e}")
+    
+    return approvals
+
+def get_latest_backup():
+    """Get latest backup information"""
+    backup_pattern = "exports/backup-*.zip"
+    backups = glob.glob(backup_pattern)
+    
+    if not backups:
+        return "No backups found"
+    
+    # Sort by filename (includes timestamp)
+    latest = sorted(backups)[-1]
+    try:
+        stat = os.stat(latest)
+        size_mb = stat.st_size / (1024 * 1024)
+        mod_time = datetime.fromtimestamp(stat.st_mtime).strftime('%Y-%m-%d %H:%M')
+        return f"{os.path.basename(latest)} ({size_mb:.1f}MB, {mod_time})"
+    except:
+        return os.path.basename(latest)
+
+def get_memory_stats():
+    """Get memory system statistics"""
+    try:
+        # Try to import and get stats from memory system
+        sys.path.insert(0, 'extensions')
+        from memory import memory
+        stats = memory.get_stats()
+        return f"KV: {stats['kv_pairs']}, Notes: {stats['notes']}, Events: {stats['events']}"
+    except Exception:
+        # Fallback to checking if DB exists
+        if os.path.exists('memory/long_term.sqlite'):
+            stat = os.stat('memory/long_term.sqlite')
+            return f"DB exists ({stat.st_size} bytes)"
+        return "Not initialized"
 
 def generate_auto_section():
     """Generate the auto-update section content"""
@@ -57,16 +106,24 @@ def generate_auto_section():
     
     recent_changes = get_recent_changes()
     approvals = get_pending_approvals()
+    latest_backup = get_latest_backup()
+    memory_stats = get_memory_stats()
     
     today = datetime.now().strftime('%Y-%m-%d')
     
     auto_section = f"""<!--AUTO:BEGIN-->
-**Milestone**: v0.1 | **Progress**: {progress}%
+**Milestone**: v0.2 | **Progress**: {progress}%
 **Status**: done: {completed}, doing: {in_progress}, todo: {pending}
 
 ### Recent Activity
-- [{today}] Created project structure and visualization system
-- [{today}] Set up STATUS.md auto-update system
+- [{today}] Implemented persistent memory system (SQLite)
+- [{today}] Added self.patch system with L2 approval guards
+- [{today}] Created direct runner scripts for quick launch
+
+### System Status
+- **Latest Backup**: {latest_backup}
+- **Memory System**: {memory_stats}
+- **Approvals Pending**: {len(approvals)} L2 items
 
 ### File Changes (Last 10)
 """

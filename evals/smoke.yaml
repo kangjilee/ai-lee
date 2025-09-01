@@ -94,6 +94,61 @@ tests:
         path: "STATUS.md"
         contains: ["<!--AUTO:BEGIN-->", "<!--AUTO:END-->"]
 
+  - name: "memory_system"
+    description: "Test persistent memory functionality"
+    type: "integration"
+    checks:
+      - name: "memory_extensions"
+        action: "check_file"
+        path: "extensions/memory.py"
+        required: true
+        readable: true
+      - name: "memory_basic_test"
+        action: "run_script"
+        script: "python scripts/test_memory.py"
+        expect_success: true
+      - name: "memory_database_exists"
+        action: "check_file"
+        path: "memory/long_term.sqlite"
+        type: "file"
+        required: true
+        min_size: 1024  # Should be at least 1KB after tests
+
+  - name: "agent_runner_system"
+    description: "Test agent runner and patch system"
+    type: "integration"
+    checks:
+      - name: "agent_runner_exists"
+        action: "check_file"
+        path: "agent_runner.py"
+        required: true
+        readable: true
+      - name: "patch_system_test"
+        action: "run_script"
+        script: "python scripts/test_patch.py"
+        expect_success: true
+      - name: "runner_scripts_exist"
+        action: "check_multiple"
+        paths: 
+          - "scripts/run_runner.bat"
+          - "scripts/run_runner.sh"
+        required: true
+
+  - name: "workspace_setup"
+    description: "Test workspace and documentation"
+    type: "integration"
+    checks:
+      - name: "workspace_readme"
+        action: "check_file"
+        path: "workspace/README.md"
+        required: true
+        readable: true
+      - name: "system_prompt"
+        action: "check_file"
+        path: "prompts/system.md"
+        required: true
+        readable: true
+
 settings:
   timeout: 30
   verbose: true
