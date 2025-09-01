@@ -1,7 +1,7 @@
 {
   "project": "ai-lee",
-  "version": "v0.1",
-  "milestone": "Basic Development Environment Setup",
+  "version": "v0.2",
+  "milestone": "Memory + Self-Patch + Runner Systems",
   "tasks": [
     {
       "id": "task-001",
@@ -15,40 +15,71 @@
     {
       "id": "task-002", 
       "name": "Set up visualization files",
-      "status": "in_progress",
+      "status": "completed",
       "priority": "high",
       "created": "2025-09-01",
-      "description": "Create STATUS.md, RUNLOG.md, CHANGELOG.md, tasks.json"
+      "completed": "2025-09-01",
+      "description": "Create STATUS.md, RUNLOG.md, CHANGELOG.md, tasks.json with auto-update"
     },
     {
       "id": "task-003",
       "name": "Create STATUS auto-update script",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "created": "2025-09-01",
+      "completed": "2025-09-01",
       "description": "Build scripts/gen_status.py for automatic STATUS.md updates"
     },
     {
       "id": "task-004",
       "name": "Implement smoke tests",
-      "status": "pending", 
+      "status": "completed", 
       "priority": "medium",
       "created": "2025-09-01",
+      "completed": "2025-09-01",
       "description": "Create evals/smoke.yaml and run_evals.py for system verification"
     },
     {
       "id": "task-005",
       "name": "Create backup system",
-      "status": "pending",
+      "status": "completed",
       "priority": "low", 
       "created": "2025-09-01",
+      "completed": "2025-09-01",
       "description": "Build export_backup.py for exports/backup-*.zip generation"
+    },
+    {
+      "id": "task-006",
+      "name": "Implement persistent memory (SQLite)",
+      "status": "completed",
+      "priority": "high",
+      "created": "2025-09-01",
+      "completed": "2025-09-01",
+      "description": "SQLite-based memory system with kv_get/kv_set/note_add/event functions"
+    },
+    {
+      "id": "task-007",
+      "name": "Build self.patch guard system",
+      "status": "completed",
+      "priority": "high",
+      "created": "2025-09-01",
+      "completed": "2025-09-01",
+      "description": "L2 approval workflow with path guards (/extensions, /prompts only)"
+    },
+    {
+      "id": "task-008",
+      "name": "Create direct runner scripts",
+      "status": "completed",
+      "priority": "medium",
+      "created": "2025-09-01",
+      "completed": "2025-09-01",
+      "description": "Quick launch scripts run_runner.bat/sh and usage documentation"
     }
   ],
   "stats": {
-    "total": 5,
-    "completed": 1,
-    "in_progress": 1,
-    "pending": 3
+    "total": 8,
+    "completed": 8,
+    "in_progress": 0,
+    "pending": 0
   }
 }
