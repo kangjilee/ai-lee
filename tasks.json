@@ -1,0 +1,54 @@
+{
+  "project": "ai-lee",
+  "version": "v0.1",
+  "milestone": "Basic Development Environment Setup",
+  "tasks": [
+    {
+      "id": "task-001",
+      "name": "Create standard directory structure",
+      "status": "completed",
+      "priority": "high",
+      "created": "2025-09-01",
+      "completed": "2025-09-01",
+      "description": "Set up workspace/, memory/, vault/, prompts/, extensions/, exports/, evals/, scripts/"
+    },
+    {
+      "id": "task-002", 
+      "name": "Set up visualization files",
+      "status": "in_progress",
+      "priority": "high",
+      "created": "2025-09-01",
+      "description": "Create STATUS.md, RUNLOG.md, CHANGELOG.md, tasks.json"
+    },
+    {
+      "id": "task-003",
+      "name": "Create STATUS auto-update script",
+      "status": "pending",
+      "priority": "medium",
+      "created": "2025-09-01",
+      "description": "Build scripts/gen_status.py for automatic STATUS.md updates"
+    },
+    {
+      "id": "task-004",
+      "name": "Implement smoke tests",
+      "status": "pending", 
+      "priority": "medium",
+      "created": "2025-09-01",
+      "description": "Create evals/smoke.yaml and run_evals.py for system verification"
+    },
+    {
+      "id": "task-005",
+      "name": "Create backup system",
+      "status": "pending",
+      "priority": "low", 
+      "created": "2025-09-01",
+      "description": "Build export_backup.py for exports/backup-*.zip generation"
+    }
+  ],
+  "stats": {
+    "total": 5,
+    "completed": 1,
+    "in_progress": 1,
+    "pending": 3
+  }
+}

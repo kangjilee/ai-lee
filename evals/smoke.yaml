@@ -1,0 +1,101 @@
+# AI-LEE Smoke Test Configuration
+name: "AI-LEE Basic Smoke Tests"
+version: "v0.1"
+description: "Basic smoke tests to verify core functionality"
+
+tests:
+  - name: "directory_structure"
+    description: "Verify all required directories exist"
+    type: "filesystem"
+    checks:
+      - path: "workspace"
+        type: "directory"
+        required: true
+      - path: "memory"
+        type: "directory" 
+        required: true
+      - path: "vault"
+        type: "directory"
+        required: true
+      - path: "prompts"
+        type: "directory"
+        required: true
+      - path: "extensions"
+        type: "directory"
+        required: true
+      - path: "exports"
+        type: "directory"
+        required: true
+      - path: "evals"
+        type: "directory"
+        required: true
+      - path: "scripts"
+        type: "directory"
+        required: true
+
+  - name: "core_files"
+    description: "Verify core files exist and are readable"
+    type: "filesystem"
+    checks:
+      - path: "STATUS.md"
+        type: "file"
+        required: true
+        readable: true
+      - path: "RUNLOG.md" 
+        type: "file"
+        required: true
+        readable: true
+      - path: "CHANGELOG.md"
+        type: "file" 
+        required: true
+        readable: true
+      - path: "tasks.json"
+        type: "file"
+        required: true
+        readable: true
+      - path: "agent_runner.py"
+        type: "file"
+        required: false
+        readable: true
+
+  - name: "scripts_functionality"
+    description: "Verify key scripts are executable"
+    type: "script"
+    checks:
+      - path: "scripts/gen_status.py"
+        type: "python"
+        required: true
+        executable: true
+
+  - name: "file_operations"
+    description: "Test basic file read/write operations"
+    type: "operation"
+    checks:
+      - name: "create_test_file"
+        action: "write"
+        path: "workspace/smoke_test.tmp"
+        content: "smoke test content"
+        cleanup: true
+      - name: "read_test_file"
+        action: "read"
+        path: "workspace/smoke_test.tmp"
+        expected: "smoke test content"
+
+  - name: "status_update"
+    description: "Test STATUS.md auto-update functionality"
+    type: "integration"
+    checks:
+      - name: "status_generation"
+        action: "run_script"
+        script: "python scripts/gen_status.py --update"
+        expect_success: true
+      - name: "status_markers"
+        action: "check_content"
+        path: "STATUS.md"
+        contains: ["<!--AUTO:BEGIN-->", "<!--AUTO:END-->"]
+
+settings:
+  timeout: 30
+  verbose: true
+  stop_on_first_failure: false
+  cleanup_temp_files: true

@@ -1,0 +1,8 @@
+# .gitignore 내용
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+exports/
+*.zip
