@@ -1,0 +1,65 @@
+# 불필요한 메모리 출력 (조회 로그 남발) 분석
+
+## 정적 스캔 결과: print() 출력 지점
+
+### memory/memory_store.py - 총 25개 print() 라인
+- Line 119: `print(f"[MemoryStore] 조회 성공: {key} = {value}")`  ⭐ 주범
+- Line 122: `print(f"[MemoryStore] 조회 실패: {key} 없음")`      ⭐ 주범  
+- Line 50-54: 초기화 시 5줄 연속 출력 (설정 정보)
+- Line 106: 저장 완료 로그
+- Line 244: verified_save 호출 로그
+- 기타 20개 라인: 오류/상태 메시지
+
+## 호출 빈도 분석 (정적)
+
+### _build_previous_context() 함수 - 대량 recall() 호출
+**파일**: agent_runner.py:206, 1161 (중복 구현)
+**라인**: agent_runner.py:1187
+```python
+for key in personal_keys:  # 7개 키
+    value = global_memory.recall(key)  # 각각 조회 로그 출력
+```
+
+**계산**: 
+- personal_keys = 7개 (user.name, user.hometown, user.age, user.hobby, user.son.name, user.son.hobby, user.son.age)
+- 매번 _build_previous_context() 호출시 = 7줄 조회 로그
+- hybrid_memory_handler() 호출시마다 = 7줄 추가 출력
+
+### hybrid_memory_handler.py - recall() 호출
+**라인**: hybrid_memory_handler.py:114
+```python
+for key in recalls:  # 사용자 조회 요청
+    value = mem.recall(key)  # 각각 조회 로그 출력
+```
+
+## 사용자 노출 심각도
+
+### 일반 대화 시나리오
+1. 사용자: "내 이름 뭐야?" (조회 1건)
+2. 시스템 출력:
+   ```
+   [MemoryStore] 조회 성공: user.name = 김철수    ← 불필요
+   [MemoryStore] 조회 성공: user.hometown = 완도  ← 불필요 
+   [MemoryStore] 조회 성공: user.age = 30         ← 불필요
+   [MemoryStore] 조회 성공: user.hobby = 독서     ← 불필요
+   [MemoryStore] 조회 실패: user.son.name 없음    ← 불필요
+   [MemoryStore] 조회 실패: user.son.hobby 없음   ← 불필요 
+   [MemoryStore] 조회 실패: user.son.age 없음     ← 불필요
+   
+   [BRAIN] 김철수님이죠. 반가워요!               ← 유일한 필요 출력
+   ```
+
+**결론**: 7-8줄 디버그 로그 vs 1줄 유용한 응답 = **87.5% 노이즈**
+
+## 근본 원인
+
+1. **컨텍스트 빌드 과다 호출**: 매 턴마다 7개 키 일괄 조회
+2. **조회 실패도 로그**: 없는 정보까지 "실패" 메시지 출력  
+3. **디버그/운영 로그 미분리**: 모든 내부 동작이 사용자 노출
+4. **중복 recall()**: _build_previous_context()와 handler 내부 중복 호출
+
+## 수치 정리
+
+- **조회 로그 라인**: 25개 중 2개가 핵심 출력 (119, 122번 라인)
+- **예상 노이즈 비율**: 일반 대화 시 85-90% 
+- **사용자 체감**: "시스템이 너무 수다스럽다" / "뭔가 계속 중얼거린다"

@@ -8,6 +8,16 @@ import argparse
 import sys
 import os
 import json
+
+# Memory isolation and response guard patch
+import os
+
+def ensure_response_quality(response: str, user_input: str) -> str:
+    """응답 품질 보장 (빈 응답 방지)"""
+    if not response or len(response.strip()) < 3:
+        return f"[ERROR: Empty response generated for input: {user_input[:50]}...]"
+    return response
+
 import time
 import hashlib
 import glob
@@ -29,16 +39,151 @@ def safe_print(text):
         # 최후의 수단: ASCII만 출력
         ascii_text = re.sub(r'[^\u0000-\u007F\s]', '?', str(text))
         print(ascii_text)
+
+def print_to_user(say, evidence=None):
+    """사용자 출력 표준 함수 - 메모리만 하고 조용히 끝나는 현상 봉쇄"""
+    safe_print(f"\n[BRAIN] {say}")
+    
+    if evidence:
+        safe_print("\n[EVIDENCE]")
+        for key, path in evidence.items():
+            if os.path.exists(path):
+                safe_print(f"- {key}: {path} [OK]")
+            else:
+                safe_print(f"- {key}: {path} [MISSING]")
+    
+    safe_print("")  # 빈 줄 추가
 import random
 from difflib import SequenceMatcher
 import itertools
 import requests
 
-# 단순 AI 메모리 시스템 임포트
+# 패치 1: RECALL 주입을 위한 상수 정의
+ALLOWED_KEYS = {
+    "user.name", "user.hometown", "user.age", "user.hobby", 
+    "user.son.name", "user.son.hobby", "user.son.age",
+    "project.name", "project.status", "environment.type"
+}
+
+# RECALL 주입 상태 관리 (한 턴 한정)
+_recall_injection_pending = False
+_recalled_facts = {}
+
+def prepare_recall_injection(recalled_list):
+    """RECALL 주입 준비 - recalled 리스트를 받아서 전역 상태 설정"""
+    global _recall_injection_pending, _recalled_facts
+    
+    if recalled_list:
+        _recall_injection_pending = True
+        _recalled_facts = {key: value for key, value in recalled_list}
+        print(f"[DEBUG] RECALL 주입 준비됨: {len(_recalled_facts)}개 사실")
+    else:
+        _recall_injection_pending = False
+        _recalled_facts = {}
+
+def inject_recalled_facts(messages):
+    """메시지 리스트에 RECALL 사실 주입 (한 턴 한정)"""
+    global _recall_injection_pending, _recalled_facts
+    
+    if not _recall_injection_pending or not _recalled_facts:
+        return messages
+    
+    # 메모리 사실 문자열 구성
+    fact_parts = []
+    for key, value in _recalled_facts.items():
+        fact_parts.append(f"{key}={value}")
+    
+    fact_string = f"[메모리-사실] {', '.join(fact_parts)}"
+    
+    # system 프롬프트에 주입
+    enhanced_messages = []
+    for msg in messages:
+        if msg["role"] == "system":
+            original_content = msg["content"]
+            enhanced_content = f"{original_content}\n\n{fact_string}\n아래 사실과 모순되는 답변 금지."
+            enhanced_messages.append({"role": "system", "content": enhanced_content})
+        else:
+            enhanced_messages.append(msg)
+    
+    # 주입 완료 후 상태 초기화 (한 턴 한정)
+    _recall_injection_pending = False
+    _recalled_facts = {}
+    
+    print(f"[DEBUG] RECALL 주입 완료: {fact_string}")
+    return enhanced_messages
+
+def create_session_prewarming():
+    """패치 3: 세션 시작 시 핵심 키 프리워밍"""
+    if not (HYBRID_MEMORY_AVAILABLE and global_memory):
+        return ""
+    
+    # SSOT 강제 적용
+    os.environ["AI_LEE_SSOT"] = "unified"
+    
+    try:
+        prewarming_facts = []
+        for key in ALLOWED_KEYS:
+            if key.startswith("user."):  # 핵심 사용자 정보만
+                value = global_memory.recall(key)
+                if value:
+                    prewarming_facts.append(f"{key}={value}")
+        
+        if prewarming_facts:
+            prewarming_string = f"[세션 프리워밍] {', '.join(prewarming_facts)}"
+            print(f"[DEBUG] {prewarming_string}")
+            return f"\n\n{prewarming_string}\n"
+        
+    except Exception as e:
+        print(f"[WARNING] 세션 프리워밍 실패: {e}")
+    
+    return ""
+
+# 하이브리드 메모리 시스템 임포트 (과거 잔재 제거)
+try:
+    with open("config/settings.local.json", "r", encoding="utf-8") as _f:
+        SETTINGS = json.load(_f)
+except Exception:
+    SETTINGS = {
+        "memory": {
+            "personal_enabled": True,
+            "allowed_keys": ["user.name", "user.hometown", "user.age", "user.hobby", 
+                           "user.son.name", "user.son.hobby", "user.son.age",
+                           "project.name", "project.status", "environment.type"],
+            "scope": "local-only"
+        }
+    }
+
+# 하이브리드 메모리 플래그 (UNIFIED_MEMORY 잔재 제거)
+HYBRID_MEMORY_AVAILABLE = bool(SETTINGS.get("memory", {}).get("hybrid_enabled", True))
+
+# 하이브리드 메모리 시스템 초기화
+print("[AgentRunner] 하이브리드 메모리 시스템 초기화 중...")
+try:
+    from hybrid_memory_handler import hybrid_memory_handler, handle_confirmation_command, get_pending_items_summary
+    from llm_analysis_bridge import analyze_conversation_llm, summarize_transcript
+    from memory.memory_store import MemoryStore
+    print("[AgentRunner] 하이브리드 메모리 시스템 연결됨")
+    print("ENTER_HYBRID")
+except ImportError as e:
+    HYBRID_MEMORY_AVAILABLE = False
+    print(f"[AgentRunner] 하이브리드 메모리 시스템 없음: {e}")
+
+# 전역 메모리 인스턴스 생성 (SSOT)
+if HYBRID_MEMORY_AVAILABLE:
+    global_memory = MemoryStore(SETTINGS)
+    print(f"[AgentRunner] 글로벌 메모리 초기화 완료")
+else:
+    global_memory = None
+
+# 컨텍스트 캐싱 (성능 최적화)
+_context_cache = {}
+_context_cache_time = 0
+
+# 폴백용 단순 시스템
 try:
     from simple_ai_memory import simple_memory, analyze_conversation, get_memory_info
     SIMPLE_MEMORY_AVAILABLE = True
-    print("[AgentRunner] 단순 AI 메모리 시스템 연결됨")
+    print("[AgentRunner] 단순 AI 메모리 시스템 연결됨 (폴백)")
 except ImportError:
     SIMPLE_MEMORY_AVAILABLE = False
     print("[AgentRunner] 단순 AI 메모리 시스템 없음")
@@ -150,6 +295,43 @@ if LLM_ONLINE:
 else:
     print(f"[LLM] OFFLINE ({err}) — chat 모드는 비활성화됩니다.")
 
+# ──────────────────────────────────────────────────────────────
+# 이전 컨텍스트 구성: KV의 핵심 몇 개만 짧게
+def _build_previous_context() -> str:
+    """이전 세션들의 컨텍스트 구성 - KV의 핵심 몇 개만 짧게 (캐싱 최적화)"""
+    global _context_cache, _context_cache_time
+    import time
+    
+    current_time = time.time()
+    # 30초 캐시
+    if current_time - _context_cache_time < 30 and _context_cache:
+        if DEBUG_CALLS:
+            print(f"[DEBUG] 컨텍스트 캐시 사용")
+        return _context_cache.get("context", "")
+    
+    lines = []
+    try:
+        if global_memory:
+            # 핵심 정보만 조회 (줄여서)
+            name = global_memory.recall("user.name")
+            if name: lines.append(f"user.name={name}")
+            hometown = global_memory.recall("user.hometown")
+            if hometown: lines.append(f"user.hometown={hometown}")
+            son_name = global_memory.recall("user.son.name")
+            if son_name: lines.append(f"user.son.name={son_name}")
+    except Exception:
+        pass
+    
+    context = "\n".join(lines)
+    
+    # 캐시 갱신
+    _context_cache = {"context": context}
+    _context_cache_time = current_time
+    
+    if context and DEBUG_CALLS:
+        print(f"PREV_CTX_LEN={len(context)} PREV_CTX_KEYS={lines} (새로 빌드)")
+    return context
+
 # --- 반중복 방지(대화 응답) ---
 _last_chat_say = ""
 def _too_similar(a: str, b: str, thr: float = 0.90) -> bool:
@@ -237,40 +419,126 @@ def has_tool_hint(s: str) -> bool:
     s = s or ""
     return any(re.search(p, s) for p in TOOL_HINTS)
 
-# 지능형 개인 정보 기억 시스템 
-def simple_memory_handler(s: str):
-    """AI가 직접 대화를 분석하여 메모리를 처리하는 단순한 핸들러"""
-    if not s or not SIMPLE_MEMORY_AVAILABLE:
-        return None
+# 하이브리드 메모리 시스템
+try:
+    from hybrid_memory_handler import hybrid_memory_handler, handle_confirmation_command, get_pending_items_summary
+    HYBRID_MEMORY_AVAILABLE = True
+    print("[AgentRunner] 하이브리드 메모리 시스템 연결됨")
+except ImportError:
+    HYBRID_MEMORY_AVAILABLE = False
+    print("[AgentRunner] 하이브리드 메모리 시스템 없음")
+
+# 지능형 개인 정보 기억 시스템 (하이브리드 우선)
+def smart_memory_handler(s: str):
+    """하이브리드 메모리 핸들러 우선, 폴백으로 단순 핸들러 사용"""
     
-    try:
-        # 1. AI가 대화를 분석하여 자동으로 저장 처리
-        analysis_result = analyze_conversation(s)
-        
-        # 2. 저장된 정보가 있으면 저장 응답 생성
-        if analysis_result["stored_info"]:
-            stored_items = ", ".join(analysis_result["stored_info"])
-            return {"say": f"네, {stored_items}를 기억해둘게요!",
-                    "actions": [],
-                    "meta": {"memory_stored": True}}
-        
-        # 3. 조회 질문인지 확인
-        query_result = get_memory_info(s)
-        if query_result["found"]:
-            return {"say": query_result["response"],
-                    "actions": [],
-                    "meta": {"memory_retrieved": True}}
-        elif any(keyword in s.lower() for keyword in ["내 이름", "내이름", "우리 아들", "아들 이름", "내 나이", "내 취미"]):
-            # 질문이지만 답을 모르는 경우
-            return {"say": query_result["response"],
-                    "actions": [],
-                    "meta": {"memory_not_found": True}}
-        
-        return None
-        
-    except Exception as e:
-        print(f"[SimpleMemoryHandler] 오류: {e}")
-        return None
+    # 1. 확인 명령 처리 우선
+    if re.search(r"확인\s+[a-zA-Z0-9\._]+", s):
+        if HYBRID_MEMORY_AVAILABLE and global_memory:
+            try:
+                result = handle_confirmation_command(s, global_memory)
+                if result:
+                    # 구조화된 응답 처리
+                    if isinstance(result, dict):
+                        print_to_user(result.get("say", ""), result.get("evidence"))
+                        return {"say": "", "actions": [], "meta": {"confirmation_processed": True, "final": result.get("final", True)}}
+                    else:
+                        # 레거시 문자열 응답
+                        return {"say": result, "actions": [], "meta": {"confirmation_processed": True}}
+            except Exception as e:
+                print(f"[SmartMemoryHandler] 확인 명령 처리 오류: {e}")
+    
+    # 2. 보류 항목 조회
+    if any(keyword in s.lower() for keyword in ["보류", "pending", "확인할", "대기중"]):
+        if HYBRID_MEMORY_AVAILABLE and global_memory:
+            try:
+                summary = get_pending_items_summary(global_memory)
+                return {"say": summary, "actions": [], "meta": {"pending_summary": True}}
+            except Exception as e:
+                print(f"[SmartMemoryHandler] 보류 항목 조회 오류: {e}")
+    
+    # 3. 하이브리드 메모리 핸들러 시도 (핵심)
+    if HYBRID_MEMORY_AVAILABLE and global_memory:
+        try:
+            # 이전 대화 맥락 구성
+            previous_context = _build_previous_context()
+            
+            result = hybrid_memory_handler(s, previous_context, global_memory, SETTINGS)
+            if result:
+                # 구조화된 응답 처리
+                if isinstance(result, dict):
+                    say = result.get("say", "")
+                    evidence = result.get("evidence")
+                    needs_chat = result.get("needs_chat", False)
+                    final = result.get("final", True)
+                    chat_hint = result.get("chat_sys_hint")
+                    
+                    # 사용자에게 응답 출력
+                    if say:
+                        print_to_user(say, evidence)
+                    
+                    # 대화 계속 필요하면 빈 say로 chat 모드로 전환
+                    if needs_chat:
+                        # RECALL 결과가 있으면 주입 준비
+                        recalled = result.get("recalled", [])
+                        if recalled:
+                            prepare_recall_injection(recalled)
+                        
+                        return {"say": "", "actions": [], "meta": {
+                            "hybrid_memory": True, 
+                            "needs_chat": True,
+                            "chat_sys_hint": chat_hint,
+                            "final": False
+                        }}
+                    else:
+                        return {"say": "", "actions": [], "meta": {
+                            "hybrid_memory": True,
+                            "final": final
+                        }}
+                else:
+                    # 레거시 문자열 응답 (잔재 처리)
+                    print(f"[WARNING] 레거시 문자열 응답 감지: {type(result)}")
+                    return {"say": result, "actions": [], "meta": {"hybrid_memory": True}}
+        except Exception as e:
+            print(f"[SmartMemoryHandler] 하이브리드 핸들러 오류: {e}")
+    
+    # 패치 2: ENTER_SIMPLE 방지 - needs_chat로 강제 전환
+    print("FORCE_CHAT_MODE")  # 대화 모드로 전환
+    return {"say": "", "actions": [], "meta": {
+        "needs_chat": True,
+        "chat_only": True,
+        "forced_chat": True
+    }}
+    
+    # 4. 폴백: 기존 단순 핸들러 (더 이상 사용되지 않음)
+    if SIMPLE_MEMORY_AVAILABLE:
+        try:
+            # AI가 대화를 분석하여 자동으로 저장 처리
+            analysis_result = analyze_conversation(s)
+            
+            # 저장된 정보가 있으면 저장 응답 생성
+            if analysis_result["stored_info"]:
+                stored_items = ", ".join(analysis_result["stored_info"])
+                return {"say": f"네, {stored_items}를 기억해둘게요!",
+                        "actions": [],
+                        "meta": {"memory_stored": True}}
+            
+            # 조회 질문인지 확인
+            query_result = get_memory_info(s)
+            if query_result["found"]:
+                return {"say": query_result["response"],
+                        "actions": [],
+                        "meta": {"memory_retrieved": True}}
+            elif any(keyword in s.lower() for keyword in ["내 이름", "내이름", "우리 아들", "아들 이름", "내 나이", "내 취미"]):
+                # 질문이지만 답을 모르는 경우
+                return {"say": query_result["response"],
+                        "actions": [],
+                        "meta": {"memory_not_found": True}}
+            
+        except Exception as e:
+            print(f"[SmartMemoryHandler] 단순 핸들러 오류: {e}")
+    
+    return None
 
 def simple_file_handler(s: str):
     """파일 작업 요청을 처리하는 간단한 핸들러"""
@@ -325,8 +593,8 @@ def route_intent(user_input: str) -> dict:
 
     # CLI 토글 처리는 상위에서 하므로 여기서는 스킵
 
-    # 개인 정보 의도 (이름, 고향, 나이, 취미)
-    r = simple_memory_handler(s)
+    # 개인 정보 의도 (이름, 고향, 나이, 취미) - 하이브리드 핸들러 우선
+    r = smart_memory_handler(s)
     if r: return r
     
     # 파일 작업 의도 처리
@@ -897,15 +1165,19 @@ class AgentRunner:
             session_file.parent.mkdir(exist_ok=True)
             session_file.write_text(summary_text, encoding='utf-8')
             
-            # 추가: 통합 메모리를 통한 구조화된 요약 저장
+            # 추가: 하이브리드 메모리를 통한 구조화된 요약 저장
             try:
                 summary_title = f"세션요약_{reason}_{datetime.now().strftime('%m%d_%H%M')}"
                 
-                # 우선 통합 메모리에서 시도
-                if UNIFIED_MEMORY_AVAILABLE:
-                    summary_path = unified_memory.create_summary(summary_title, summary_text)
-                    if summary_path:
-                        return f"세션 요약 완료: {session_file} + {summary_path}"
+                # 하이브리드 메모리에서 요약 저장
+                if global_memory:
+                    try:
+                        from llm_analysis_bridge import summarize_transcript
+                        summary_path = global_memory.save_summary_text(summary_title, summary_text)
+                        if summary_path:
+                            return f"세션 요약 완료: {session_file} + {summary_path}"
+                    except Exception as e:
+                        print(f"[DEBUG] 하이브리드 메모리 요약 저장 실패: {e}")
                 
                 # 기존 시스템 fallback
                 elif hasattr(self.memory, 'personal_store') and self.memory.personal_store:
@@ -976,17 +1248,25 @@ class AgentRunner:
                 print("Assistant> LM Studio 연결이 필요합니다. 모델을 시작해 주세요.")
                 return {"say":"", "actions":[]}
 
-        # 이전 세션 컨텍스트 생성
-        previous_context = self._build_previous_context()
+        # ✅ 이전 세션 컨텍스트 생성 (하이브리드 메모리 포함)
+        previous_context = _build_previous_context()
         
         # 확장된 시스템 프롬프트 생성
         enhanced_system_prompt = SYSTEM_PROMPT_CHAT
         if previous_context:
             enhanced_system_prompt += f"\n\n### 이전 세션 기록\n{previous_context}"
+        
+        # 세션 프리워밍 적용 (패치 3)
+        prewarming = create_session_prewarming()
+        if prewarming:
+            enhanced_system_prompt += prewarming
 
         # 메시지 구성 (이전 컨텍스트 포함)
         history_tail = history[-(HISTORY_TURNS*2):]
         messages = [{"role":"system","content":enhanced_system_prompt}, *history_tail, {"role":"user","content":user_input}]
+        
+        # RECALL 주입 적용 (패치 1)
+        messages = inject_recalled_facts(messages)
 
         try:
             raw = call_llm_or_fail(messages, is_chat=True)
@@ -1027,14 +1307,20 @@ class AgentRunner:
             
             # 2. 저장된 개인 정보 (KV에서)
             try:
-                # 우선 통합 메모리에서 시도
-                if UNIFIED_MEMORY_AVAILABLE:
-                    all_kv = unified_memory.get_all_kv()
-                    if all_kv:
+                # 하이브리드 메모리에서 개인 정보 조회
+                if global_memory:
+                    personal_keys = ["user.name", "user.hometown", "user.age", "user.hobby", 
+                                   "user.son.name", "user.son.hobby", "user.son.age"]
+                    personal_info = []
+                    for key in personal_keys:
+                        value = global_memory.recall(key)
+                        if value:
+                            personal_info.append(f"- {key}: {value}")
+                    
+                    if personal_info:
                         context_parts.append("\n**저장된 개인 정보:**")
-                        for key, value in all_kv.items():
-                            if key.startswith('user.'):
-                                context_parts.append(f"- {key}: {value}")
+                        context_parts.extend(personal_info)
+                        
                 # 기존 시스템 fallback
                 elif self.memory and hasattr(self.memory, 'personal_store') and self.memory.personal_store:
                     facts = self.memory.personal_store.get_all_facts()
@@ -1048,48 +1334,37 @@ class AgentRunner:
             
             # 3. 최근 요약 파일들 (파일에서)
             try:
-                # 우선 통합 메모리에서 시도
-                if UNIFIED_MEMORY_AVAILABLE:
-                    recent_summaries = unified_memory.get_recent_summaries(limit=2)
-                    if recent_summaries:
+                summaries_dir = Path("memory/summaries")
+                if summaries_dir.exists():
+                    summary_files = sorted(
+                        summaries_dir.glob("*.md"), 
+                        key=lambda x: x.stat().st_mtime, 
+                        reverse=True
+                    )[:2]  # 최근 2개만
+                    
+                    if summary_files:
                         context_parts.append("\n**최근 구조화 요약:**")
-                        for summary in recent_summaries:
-                            filename = summary.get("filename", "unknown")
-                            content = summary.get("content", "")[:200]
-                            context_parts.append(f"- {filename}: {content}...")
-                # 기존 시스템 fallback
-                else:
-                    summaries_dir = Path("memory/summaries")
-                    if summaries_dir.exists():
-                        summary_files = sorted(
-                            summaries_dir.glob("*.md"), 
-                            key=lambda x: x.stat().st_mtime, 
-                            reverse=True
-                        )[:2]  # 최근 2개만
-                        
-                        if summary_files:
-                            context_parts.append("\n**최근 구조화 요약:**")
-                            for f in summary_files:
-                                try:
-                                    content = f.read_text(encoding='utf-8')
-                                    # 마크다운 헤더와 메타데이터 제거 후 핵심 내용만 추출
-                                    lines = content.split('\n')
-                                    summary_content = []
-                                    in_content = False
-                                    for line in lines:
-                                        if line.strip() == '---' and not in_content:
-                                            in_content = True
-                                            continue
-                                        elif line.strip() == '---' and in_content:
-                                            break
-                                        elif in_content and not line.startswith('*'):
-                                            summary_content.append(line)
-                                    
-                                    if summary_content:
-                                        content_text = '\n'.join(summary_content)[:200]
-                                        context_parts.append(f"- {f.stem}: {content_text}...")
-                                except Exception:
-                                    continue
+                        for f in summary_files:
+                            try:
+                                content = f.read_text(encoding='utf-8')
+                                # 마크다운 헤더와 메타데이터 제거 후 핵심 내용만 추출
+                                lines = content.split('\n')
+                                summary_content = []
+                                in_content = False
+                                for line in lines:
+                                    if line.strip() == '---' and not in_content:
+                                        in_content = True
+                                        continue
+                                    elif line.strip() == '---' and in_content:
+                                        break
+                                    elif in_content and not line.startswith('*'):
+                                        summary_content.append(line)
+                                
+                                if summary_content:
+                                    content_text = '\n'.join(summary_content)[:200]
+                                    context_parts.append(f"- {f.stem}: {content_text}...")
+                            except Exception:
+                                continue
             except Exception:
                 pass
             
@@ -1117,6 +1392,18 @@ class AgentRunner:
                     # 한 턴만 agent 라우팅 실행
                     return self.run_agent_once(user_input, say_prefix=result.get("say",""))
 
+            return result
+        
+        # 5-1.5) needs_chat 플래그 체크 - 메모리 처리 후 대화 필요
+        if meta.get("needs_chat", False):
+            # 시스템 힌트가 있으면 컨텍스트에 추가
+            chat_hint = meta.get("chat_sys_hint", "")
+            enhanced_history = self.chat_history.copy()
+            if chat_hint:
+                enhanced_history.append({"role": "system", "content": f"참고: {chat_hint}"})
+            
+            # LLM 대화 모드로 전환
+            result = self.run_chat_turn(user_input, enhanced_history)
             return result
 
         # 5-2) 액션 실행이 필요한 경우 (이름 저장/조회 등)
@@ -1302,10 +1589,16 @@ class AgentRunner:
             # Use new chat-first turn handler
             result = self.run_turn(user_input)
             
-            # Display result
+            # Display result with safety check
             say = result.get("say", "").strip()
+            meta = result.get("meta", {})
+            
             if say:
                 print(f"\n{_jarvis(say)}")
+            elif not meta.get("hybrid_memory", False) and not meta.get("needs_chat", False):
+                # 안전장치: 메모리 처리가 아닌데 빈 응답이면 경고
+                print(f"\n[WARNING] 빈 응답 감지 - 사용자 입력 처리되지 않음")
+                print(f"[DEBUG] result: {result}")
             
             # Handle actions if any
             actions = result.get("actions", [])

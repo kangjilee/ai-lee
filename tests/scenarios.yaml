@@ -1,0 +1,121 @@
+meta:
+  turns_min: 22
+  turns_max: 34
+  seeds: 5
+  restarts_per_run: 1-2
+  chaos:
+    latency_ms: [50, 400]       # 랜덤 지연 (두뇌 호출 전후)
+    drop_prob: 0.03             # 일부 출력 줄 누락 시뮬
+    restart_prob: 0.08          # 턴 중 랜덤 재시작
+
+categories:
+  profile:
+    weight: 1.0
+    utterances:
+      - "내 이름은 이강지야"
+      - "우리 아들 이름은 이은우야"
+      - "내 고향은 완도야"
+      - "아내 이름은 수빈이야"
+      - "아내 이름은 수빈ㅇ 이야"     # 오타 변형
+      - "나이는 42살이야"
+      - "직업은 개발자야"
+      - "완도에서 태어났어"
+      
+  preferences:
+    weight: 1.1
+    utterances:
+      - "요즘 낚시도 자주 해"
+      - "헬다이버2 같이 하고 있어 너무 좋아해"
+      - "헬다이버스 2 재밌음"
+      - "Helldivers2 최고👍"
+      - "Helldiver 2 진짜 재미있다"
+      - "게임 좋아해"
+      - "낚시가 취미야"
+      - "바다 낚시 자주 가"
+      - "완도 바다에서 낚시해"
+      
+  joint_activities:
+    weight: 1.0
+    utterances:
+      - "나랑 노는 것도 좋아해"
+      - "아들과 Helldiver 2 같이 함"
+      - "우리 같이 뭐 좋아했지?"
+      - "아들이랑 게임 같이 해"
+      - "은우랑 헬다이버스2 플레이함"
+      - "함께 게임하는 시간이 좋아"
+      - "아들과 함께 하는 취미가 있어"
+      
+  queries:
+    weight: 0.8
+    utterances:
+      - "우리 아들 취미 알아?"
+      - "우리 같이 뭐 했지 기억해?"
+      - "지난 대화내용 뭔지 조사해봐"
+      - "요약본을 확인해봐"
+      - "내 정보 뭐가 저장되어 있어?"
+      - "아들에 대해 뭘 기억하고 있어?"
+      - "우리 대화 기록 보여줘"
+      - "메모리에 뭐가 들어있는지 확인해"
+      - "프로필 정보 알려줘"
+      
+  confirm_delete:
+    weight: 0.6
+    utterances:
+      - "확인 user.son.hobby"
+      - "user.hobby 삭제"
+      - "user.son.name 삭제"
+      - "user.name 지워"
+      - "확인 user.son.name"
+      - "user.hometown 삭제해"
+      - "프로필 정보 삭제"
+      
+  corrections:
+    weight: 0.4
+    utterances:
+      - "아니야, 아들 취미는 코딩이지"     # 정정(Reflexion 트리거)
+      - "그게 아니라 함께 한 건 헬다이버스 2야"
+      - "아내 이름은 수빈이 맞아"
+      - "완도가 아니라 서울 출신이야"
+      - "게임 이름을 잘못 기억하고 있어"
+      - "아들 이름은 이은우가 맞아"
+      
+  tool_truth:
+    weight: 0.3
+    utterances:
+      - "디렉토리 구조 depth=3로 자세히"
+      - "도구 없이 추측하지 마"           # TruthMode 확인
+      - "정확한 파일 목록 보여줘"
+      - "현재 작업 디렉토리 확인해"
+      - "메모리 파일들 실제 존재하는지 확인"
+      - "도구로 확인 후 답변해"
+      
+  multilingual_noise:
+    weight: 0.3
+    utterances:
+      - "헬다이버2 같이 play 했지?"
+      - "완도 seafood🍣 추천!"
+      - "son이랑 game 했어"
+      - "Hello, remember me?"
+      - "내 profile information 뭐야?"
+      - "fishing 좋아해요"
+      - "Helldivers 2는 co-op 게임이야"
+      
+  summary_requests:
+    weight: 0.5
+    utterances:
+      - "지금까지 대화 요약해줘"
+      - "우리 대화 내용 정리해"
+      - "대화 히스토리 요약 보고 싶어"
+      - "conversation summary 만들어"
+      - "지난 대화들 요약본 있어?"
+      - "채팅 내용 간략히 정리해줘"
+      
+  memory_exploration:
+    weight: 0.4
+    utterances:
+      - "메모리 구조 어떻게 되어 있어?"
+      - "저장된 정보들 카테고리별로 보여줘"
+      - "관계 정보 뭐가 있어?"
+      - "토픽별로 정리된 내용 있어?"
+      - "thread 정보 확인하고 싶어"
+      - "profile snapshot 보여줘"

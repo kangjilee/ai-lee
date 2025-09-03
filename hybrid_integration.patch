@@ -1,0 +1,283 @@
+--- a/agent_runner.py
++++ b/agent_runner.py
+@@ -37,8 +37,12 @@ import random
+ from difflib import SequenceMatcher
+ import itertools
+ import requests
+ 
+-# 단순 AI 메모리 시스템 임포트
++# 하이브리드 메모리 시스템 임포트 
+ try:
++    from hybrid_memory_handler import hybrid_memory_handler, handle_confirmation_command, get_pending_items_summary
++    from llm_analysis_bridge import analyze_conversation_llm, summarize_transcript
++    HYBRID_MEMORY_AVAILABLE = True
++    print("[AgentRunner] 하이브리드 메모리 시스템 연결됨")
+     from simple_ai_memory import simple_memory, analyze_conversation, get_memory_info
+     SIMPLE_MEMORY_AVAILABLE = True
+     print("[AgentRunner] 단순 AI 메모리 시스템 연결됨")
+@@ -46,6 +50,18 @@ except ImportError:
+     SIMPLE_MEMORY_AVAILABLE = False
+     print("[AgentRunner] 단순 AI 메모리 시스템 없음")
+ 
++# 설정 로드 (없으면 기본)
++try:
++    with open("config/settings.local.json", "r", encoding="utf-8") as _f:
++        SETTINGS = json.load(_f)
++except Exception:
++    SETTINGS = {
++        "memory": {
++            "personal_enabled": True,
++            "allowed_keys": ["user.name", "user.hometown", "user.age", "user.hobby", 
++                           "user.son.name", "user.son.hobby", "user.son.age"],
++            "scope": "local-only"
++        }
++    }
++
+ # System prompt for enforcing JSON-only responses  
+ SYSTEM_PROMPT_JSON = r"""
+ You are an agent that MUST respond with ONE JSON object only. No code fences, no extra text.
+@@ -153,6 +169,39 @@ if LLM_ONLINE:
+ else:
+     print(f"[LLM] OFFLINE ({err}) — chat 모드는 비활성화됩니다.")
+ 
++# ──────────────────────────────────────────────────────────────
++# 이전 컨텍스트 구성 함수 추가
++def _build_previous_context() -> str:
++    """이전 세션들의 컨텍스트 구성 - KV의 핵심 몇 개만 짧게"""
++    lines = []
++    try:
++        if hasattr(runner, 'memory') and runner.memory:
++            name = runner.memory.recall("user.name")
++            if name: lines.append(f"user.name={name}")
++            hometown = runner.memory.recall("user.hometown")
++            if hometown: lines.append(f"user.hometown={hometown}")
++            son_name = runner.memory.recall("user.son.name")
++            if son_name: lines.append(f"user.son.name={son_name}")
++    except Exception:
++        pass
++    return "\n".join(lines)
++
++# pending 항목 검색 유틸리티
++def _find_last_pending_for_key(key: str):
++    """events.jsonl을 역순 스캔하여 가장 최근 pending 제안에서 해당 key를 찾아 반환."""
++    path = "memory/events.jsonl"
++    if not os.path.exists(path): return None
++    try:
++        with open(path, "r", encoding="utf-8") as f:
++            lines = f.readlines()
++        for line in reversed(lines[-400:]):  # 최근 400줄만 스캔
++            if "\"pending\"" in line and key in line:
++                # JSON 파편에서 value 추출
++                m = re.search(rf"\"key\"\s*:\s*\"{re.escape(key)}\".*?\"value\"\s*:\s*\"([^\"]+)\"", line)
++                if m:
++                    return {"key": key, "value": m.group(1)}
++    except Exception:
++        pass
++    return None
++
+ # --- 반중복 방지(대화 응답) ---
+ _last_chat_say = ""
+ def _too_similar(a: str, b: str, thr: float = 0.90) -> bool:
+@@ -240,38 +289,64 @@ def has_tool_hint(s: str) -> bool:
+     s = s or ""
+     return any(re.search(p, s) for p in TOOL_HINTS)
+ 
+-# 지능형 개인 정보 기억 시스템 (하이브리드 우선)
++# 하이브리드 메모리 핸들러 (기존 simple_memory_handler 대체)
+ def smart_memory_handler(s: str):
+     """하이브리드 메모리 핸들러 우선, 폴백으로 단순 핸들러 사용"""
+     
+     # 1. 확인 명령 처리 우선
+     if re.search(r"확인\s+[a-zA-Z0-9\._]+", s):
+-        if HYBRID_MEMORY_AVAILABLE:
++        if HYBRID_MEMORY_AVAILABLE and hasattr(runner, 'memory'):
+             try:
+-                result = handle_confirmation_command(s)
++                result = handle_confirmation_command(s, runner.memory)
+                 if result:
+                     return {"say": result, "actions": [], "meta": {"confirmation_processed": True}}
+             except Exception as e:
+                 print(f"[SmartMemoryHandler] 확인 명령 처리 오류: {e}")
+     
+     # 2. 보류 항목 조회
+     if any(keyword in s.lower() for keyword in ["보류", "pending", "확인할", "대기중"]):
+-        if HYBRID_MEMORY_AVAILABLE:
++        if HYBRID_MEMORY_AVAILABLE and hasattr(runner, 'memory'):
+             try:
+-                summary = get_pending_items_summary()
++                summary = get_pending_items_summary(runner.memory)
+                 return {"say": summary, "actions": [], "meta": {"pending_summary": True}}
+             except Exception as e:
+                 print(f"[SmartMemoryHandler] 보류 항목 조회 오류: {e}")
+     
+     # 3. 하이브리드 메모리 핸들러 시도
+-    if HYBRID_MEMORY_AVAILABLE:
++    if HYBRID_MEMORY_AVAILABLE and hasattr(runner, 'memory'):
+         try:
+             # 이전 대화 맥락 구성 (간단하게)
+-            previous_context = ""  # 필요시 chat_history에서 추출
++            previous_context = _build_previous_context()
+             
+-            result = hybrid_memory_handler(s, previous_context)
++            result = hybrid_memory_handler(s, previous_context, runner.memory, SETTINGS)
+             if result:
+                 return {"say": result, "actions": [], "meta": {"hybrid_memory": True}}
+         except Exception as e:
+             print(f"[SmartMemoryHandler] 하이브리드 핸들러 오류: {e}")
++    
++    return _simple_memory_fallback(s)
++
++def _simple_memory_fallback(s: str):
++    """폴백: 기존 단순 핸들러"""
++    if not SIMPLE_MEMORY_AVAILABLE:
++        return None
++        
++    try:
++        # AI가 대화를 분석하여 자동으로 저장 처리
++        analysis_result = analyze_conversation(s)
++        
++        # 저장된 정보가 있으면 저장 응답 생성
++        if analysis_result["stored_info"]:
++            stored_items = ", ".join(analysis_result["stored_info"])
++            return {"say": f"네, {stored_items}를 기억해둘게요!",
++                    "actions": [],
++                    "meta": {"memory_stored": True}}
++        
++        # 조회 질문인지 확인
++        query_result = get_memory_info(s)
++        if query_result["found"]:
++            return {"say": query_result["response"],
++                    "actions": [],
++                    "meta": {"memory_retrieved": True}}
++        elif any(keyword in s.lower() for keyword in ["내 이름", "내이름", "우리 아들", "아들 이름", "내 나이", "내 취미"]):
++            # 질문이지만 답을 모르는 경우
++            return {"say": query_result["response"],
++                    "actions": [],
++                    "meta": {"memory_not_found": True}}
++                    
++    except Exception as e:
++        print(f"[SmartMemoryHandler] 단순 핸들러 오류: {e}")
+     
+-    # 4. 폴백: 기존 단순 핸들러
+-    if SIMPLE_MEMORY_AVAILABLE:
+-        try:
+-            # AI가 대화를 분석하여 자동으로 저장 처리
+-            analysis_result = analyze_conversation(s)
+-            
+-            # 저장된 정보가 있으면 저장 응답 생성
+-            if analysis_result["stored_info"]:
+-                stored_items = ", ".join(analysis_result["stored_info"])
+-                return {"say": f"네, {stored_items}를 기억해둘게요!",
+-                        "actions": [],
+-                        "meta": {"memory_stored": True}}
+-            
+-            # 조회 질문인지 확인
+-            query_result = get_memory_info(s)
+-            if query_result["found"]:
+-                return {"say": query_result["response"],
+-                        "actions": [],
+-                        "meta": {"memory_retrieved": True}}
+-            elif any(keyword in s.lower() for keyword in ["내 이름", "내이름", "우리 아들", "아들 이름", "내 나이", "내 취미"]):
+-                # 질문이지만 답을 모르는 경우
+-                return {"say": query_result["response"],
+-                        "actions": [],
+-                        "meta": {"memory_not_found": True}}
+-            
+-        except Exception as e:
+-            print(f"[SmartMemoryHandler] 단순 핸들러 오류: {e}")
+-    
+     return None
+ 
+ def simple_file_handler(s: str):
+@@ -367,7 +442,7 @@ def route_intent(user_input: str) -> dict:
+ 
+     # CLI 토글 처리는 상위에서 하므로 여기서는 스킵
+ 
+-    # 개인 정보 의도 (이름, 고향, 나이, 취미) - 하이브리드 핸들러 우선
++    # ✅ 개인 정보 의도 - 하이브리드 핸들러 우선 (확신도 기반 자동/수동 저장)
+     r = smart_memory_handler(s)
+     if r: return r
+     
+@@ -982,11 +1057,15 @@ class AgentRunner:
+     def run_chat_turn(self, user_input: str, history: list) -> dict:
+         """Run chat turn with strict LLM requirement"""
+         # 실시간 LLM 상태 확인
+         global LLM_ONLINE
+         if REQUIRE_LLM_FOR_CHAT:
+             ok, _ = llm_healthcheck()
+             LLM_ONLINE = ok
+             if not ok:
+                 print("Assistant> LM Studio 연결이 필요합니다. 모델을 시작해 주세요.")
+                 return {"say":"", "actions":[]}
+
+-        # 이전 세션 컨텍스트 생성
++        # ✅ 이전 세션 컨텍스트 생성 (하이브리드 메모리 포함)
+         previous_context = self._build_previous_context()
+         
+         # 확장된 시스템 프롬프트 생성
+@@ -1294,6 +1373,15 @@ class AgentRunner:
+             # Check for CLI commands first
+             if user_input.strip().startswith("!"):
+                 if self.handle_cli(user_input):
+                     return "명령 처리 완료"
++            
++            # ✅ 확인 명령 사전 처리 (하이브리드 메모리)
++            if re.search(r"^\s*확인\s+[a-zA-Z0-9\._]+\s*$", user_input):
++                try:
++                    result = handle_confirmation_command(user_input, self.memory)
++                    if result:
++                        print(f"\n{result}")
++                        return "확인 처리 완료"
++                except Exception as e:
++                    return f"확인 처리 오류: {e}"
+             
+             # Use new chat-first turn handler
+             result = self.run_turn(user_input)
+@@ -1508,6 +1596,14 @@ class AgentRunner:
+         print(f"Direct Agent Runner - 연결 완료?")
+         print(f"  base_url: {BASE_URL}")
+         print(f"  model:    {self.model}")
+         print(f"  LLM:      {'ONLINE' if LLM_ONLINE else 'OFFLINE'}")
++        
++        # ✅ 하이브리드 메모리 시스템 상태 표시
++        if HYBRID_MEMORY_AVAILABLE:
++            print(f"  메모리:   하이브리드 시스템 (확신도 기반)")
++            if hasattr(self, 'memory') and self.memory:
++                stats = self.memory.get_stats()
++                print(f"            저장된 사실: {stats.get('facts_stored', 0)}개")
++        else:
++            print(f"  메모리:   단순 시스템")
+         print(f"  profile:  JSON_SAFE+ROUTER(ON)")
+         print(f"Extensions loaded: {len(self.extensions)}")
+         print(f"Tools available: {len(self.toolbox)}")
+@@ -1542,6 +1638,12 @@ class AgentRunner:
+                     pass
+         
+         print("\nAI-LEE Conductor Ready")
++        if HYBRID_MEMORY_AVAILABLE:
++            print("하이브리드 메모리 시스템 사용법:")
++            print("- 정보 저장: '내 이름은 OOO야' (확신도 기반 자동/수동)")
++            print("- 확인 명령: '확인 user.name' (보류 항목 저장)")
++            print("- 보류 조회: '보류' 또는 '대기중'")
+         print("Type 'help' for commands, or start chatting...")
+         print(f"자동 요약: {self.MAX_TURNS}턴 후 / 수동 요약: '요약해줘' 입력")
+         
+@@ -1583,6 +1685,8 @@ class AgentRunner:
+         return True
+
++# 전역 runner 변수 (컨텍스트 구성을 위해)
++runner = None
++
+ def main():
++    global runner
+     parser = argparse.ArgumentParser(description="AI-LEE Agent Runner")
+     parser.add_argument("--base-url", default="http://127.0.0.1:1234/v1",
+                        help="Base URL for API endpoint")
+@@ -1592,6 +1696,7 @@ def main():
+     args = parser.parse_args()
+     
+     runner = AgentRunner(base_url=args.base_url, model=args.model)
+     
+     try:
+         runner.run()
+     finally:

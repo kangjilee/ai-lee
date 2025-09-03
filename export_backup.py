@@ -3,7 +3,7 @@
 
 이 모듈은 프로젝트의 핵심 파일들을 자동으로 백업하고 관리하는 시스템을 제공합니다.
 - 저장 위치: exports/ 
-- 파일명: backup-<슬롯2자리>-<YYYYMMDD-HHMM>-<요약20자이내>.zip
+- 파일명: backup-<슬롯2자리>-<YYYYMMDD-HHMM>-<요약50자이내>.zip
 - 슬롯: 01~50 순환 (51번째는 01로 덮어쓰기)
 - 안전한 복구 및 미리보기 기능
 """
@@ -20,13 +20,13 @@ import glob
 
 
 def sanitize_summary(text: str) -> str:
-    """파일명에 사용할 수 없는 문자 제거 및 20자 제한
+    """파일명에 사용할 수 없는 문자 제거 및 50자 제한
     
     Args:
         text: 원본 요약 텍스트
         
     Returns:
-        파일명에 안전한 요약 문자열 (최대 20자)
+        파일명에 안전한 요약 문자열 (최대 50자)
     """
     if not text:
         return "untitled"
@@ -36,9 +36,9 @@ def sanitize_summary(text: str) -> str:
     # 연속된 공백을 하나로
     text = re.sub(r'\s+', ' ', text).strip()
     
-    # 한글 안전하게 20자 제한
-    if len(text) > 20:
-        text = text[:17] + "..."
+    # 한글 안전하게 50자 제한 (더 의미있는 요약 가능)
+    if len(text) > 50:
+        text = text[:47] + "..."
     
     return text or "untitled"
 

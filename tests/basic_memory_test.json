@@ -1,0 +1,13 @@
+{
+  "summary": "Basic Memory Handler Test Results",
+  "timestamp": "20250904_083533",
+  "test_memory_root": "memory_test/basic_20250904_083533",
+  "totals": {
+    "test_cases": 0,
+    "successful_cases": 0,
+    "success_rate": 0.0,
+    "memory_files_ok": true
+  },
+  "results": [],
+  "pass": false
+}

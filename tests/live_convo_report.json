@@ -1,0 +1,32 @@
+{
+  "summary": "agent_runner 라이브 퍼즈(확장판): 저장/삭제/요약/토픽·관계/정규화/재시작/TruthMode 검증",
+  "timestamp": "20250904_083316",
+  "totals": {
+    "runs": 2,
+    "turns_avg": 0.0,
+    "evidence_hit_rate": 0,
+    "empty_say_rate": 0,
+    "recall_precision": 0,
+    "normalization_rate": 0,
+    "delete_block_rate": 0,
+    "summary_exposed": false,
+    "restart_recall_ok": 0
+  },
+  "thresholds": {
+    "evidence_hit_rate": 0.98,
+    "empty_say_rate": 0.01,
+    "recall_precision": 0.93,
+    "normalization_rate": 0.95,
+    "summary_exposed": true,
+    "restart_recall_ok": 0.9
+  },
+  "by_run": [
+    {
+      "error": "Failed to start agent"
+    },
+    {
+      "error": "Failed to start agent"
+    }
+  ],
+  "pass": false
+}

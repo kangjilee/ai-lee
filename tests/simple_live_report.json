@@ -1,0 +1,57 @@
+{
+  "summary": "Simple Live Fuzzer Test Results",
+  "timestamp": "20250904_083452",
+  "test_memory_root": "memory_test/20250904_083430",
+  "totals": {
+    "runs": 3,
+    "successful_runs": 0,
+    "success_rate": 0.0,
+    "evidence_rate": 0.0,
+    "total_evidence": 0,
+    "total_responses": 0
+  },
+  "by_run": [
+    {
+      "success": false,
+      "error": "'NoneType' object has no attribute 'split'",
+      "scenarios": [
+        "그게 아니라 함께 한 건 헬다이버스 2야",
+        "아들과 함께 하는 취미가 있어",
+        "지난 대화들 요약본 있어?",
+        "아니야, 아들 취미는 코딩이지",
+        "메모리 파일들 실제 존재하는지 확인",
+        "게임 이름을 잘못 기억하고 있어"
+      ],
+      "seed": 4679,
+      "turns": 6,
+      "run_id": 1
+    },
+    {
+      "success": false,
+      "error": "'NoneType' object has no attribute 'split'",
+      "scenarios": [
+        "profile snapshot 보여줘",
+        "완도 바다에서 낚시해",
+        "내 profile information 뭐야?",
+        "우리 아들 취미 알아?"
+      ],
+      "seed": 7475,
+      "turns": 4,
+      "run_id": 2
+    },
+    {
+      "success": false,
+      "error": "'NoneType' object has no attribute 'split'",
+      "scenarios": [
+        "낚시가 취미야",
+        "도구 없이 추측하지 마",
+        "현재 작업 디렉토리 확인해",
+        "함께 게임하는 시간이 좋아"
+      ],
+      "seed": 8727,
+      "turns": 4,
+      "run_id": 3
+    }
+  ],
+  "pass": false
+}
