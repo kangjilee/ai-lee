@@ -149,6 +149,57 @@ tests:
         required: true
         readable: true
 
+  - name: "http_fetch_system"
+    description: "Test HTTP fetch extension and L2 approval guards"
+    type: "integration"
+    checks:
+      - name: "http_fetch_extension"
+        action: "check_file"
+        path: "extensions/http_fetch.py"
+        required: true
+        readable: true
+      - name: "http_fetch_import_test"
+        action: "run_script"
+        script: "python -c \"from extensions.http_fetch import http_get; print('HTTP fetch extension loaded')\""
+        expect_success: true
+
+  - name: "self_discovery_system"
+    description: "Test self-discovery and capability mapping"
+    type: "integration"
+    checks:
+      - name: "self_discovery_script"
+        action: "check_file"
+        path: "scripts/self_discovery.py"
+        required: true
+        readable: true
+      - name: "self_discovery_execution"
+        action: "run_script"
+        script: "python scripts/self_discovery.py"
+        expect_success: true
+      - name: "capability_map_stored"
+        action: "run_script"
+        script: "python -c \"from extensions.memory import kv_get; print('OK' if kv_get('capability_map') else 'MISSING')\""
+        expect_success: true
+
+  - name: "v03_mini_scenario"
+    description: "Test v0.3 mini scenario execution"
+    type: "integration"
+    checks:
+      - name: "mini_scenario_script"
+        action: "check_file"
+        path: "scripts/mini_scenario_v03.py"
+        required: true
+        readable: true
+      - name: "mini_scenario_execution"
+        action: "run_script"
+        script: "python scripts/mini_scenario_v03.py"
+        expect_success: true
+      - name: "scenario_summary_created"
+        action: "check_file"
+        path: "workspace/summary.md"
+        required: true
+        readable: true
+
 settings:
   timeout: 30
   verbose: true

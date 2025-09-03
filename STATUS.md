@@ -2,7 +2,7 @@
 
 ## Overview
 - **Project**: AI-LEE Development Environment
-- **Version**: v0.1
+- **Version**: v0.3
 - **Last Updated**: 2025-09-01
 
 ## Progress Tracking
@@ -12,20 +12,20 @@
 **Status**: done: 8, doing: 0, todo: 0
 
 ### Recent Activity
-- [2025-09-01] Implemented persistent memory system (SQLite)
-- [2025-09-01] Added self.patch system with L2 approval guards
-- [2025-09-01] Created direct runner scripts for quick launch
+- [2025-09-02] Implemented persistent memory system (SQLite)
+- [2025-09-02] Added self.patch system with L2 approval guards
+- [2025-09-02] Created direct runner scripts for quick launch
 
 ### System Status
-- **Latest Backup**: backup-20250901-1418.zip (0.0MB, 2025-09-01 14:18)
-- **Memory System**: KV: 1, Notes: 2, Events: 17
+- **Latest Backup**: backup-24-20250902-1801-자동저장 Agent Runner 종료.zip (0.1MB, 2025-09-02 18:01)
+- **Memory System**: KV: 7, Notes: 3, Events: 168
 - **Approvals Pending**: 1 L2 items
 
 ### File Changes (Last 10)
-- exports/backup-20250901-1418.zip
-- prompts/system.md
+- extensions/http_fetch.py
 - extensions/memory.py
 - extensions/test.py
+- extensions\__pycache__/http_fetch.cpython-312.pyc
 - extensions\__pycache__/memory.cpython-312.pyc
 - extensions\__pycache__/test.cpython-312.pyc
 - STATUS.md
@@ -50,7 +50,7 @@ ai-lee/
 ├── vault/          (secure storage)
 ├── prompts/        (prompt templates)
 ├── extensions/     (custom extensions)
-├── exports/        (backup exports)
+├── exports/        (backup exports with 1-50 slot system)
 ├── evals/          (evaluation tests)
 └── scripts/        (utility scripts)
 ```
@@ -82,14 +82,18 @@ python scripts/gen_status.py
 
 # Create backup
 python export_backup.py
+
+# Advanced backup operations
+python export_backup.py --status
+python export_backup.py --list
 ```
 
 ## Key Files
 - `STATUS.md` - This status file
-- `RUNLOG.md` - Execution log
-- `CHANGELOG.md` - Version history
+- `RUNLOG.md` - Execution log (updated with v0.3 records)
+- `CHANGELOG.md` - Version history (v0.3 added)
 - `tasks.json` - Task management
 - `scripts/gen_status.py` - Status generator
 - `run_evals.py` - Smoke test runner
-- `export_backup.py` - Backup system
+- `export_backup.py` - Advanced backup and restore system
 - `agent_runner.py` - Core agent with self-patch system

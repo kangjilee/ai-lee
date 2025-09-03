@@ -1,0 +1,53 @@
+{
+  "ai": {
+    "base_url": "http://127.0.0.1:1234/v1",
+    "model": "openai/gpt-oss-20b",
+    "temperature": 0.3,
+    "max_tokens": 1024,
+    "chat_max_tokens": 512,
+    "top_p": 0.9,
+    "frequency_penalty": 0.4,
+    "presence_penalty": 0.6,
+    "context_length": 8192,
+    "batch_size": 1
+  },
+  "backup": {
+    "auto_zip": false,
+    "auto_git": false,
+    "slot_max": 50
+  },
+  "output": {
+    "console_mode": "clean",
+    "log_detail": "full",
+    "context_limit": 20
+  },
+  "safety": {
+    "L1_tools": ["filesystem.*", "echo.print", "http_fetch.get", "system.state"],
+    "L2_tools": ["shell.run", "restore.apply", "core.*"]
+  },
+  "lmstudio": {
+    "base_url": "http://127.0.0.1:1234/v1",
+    "model": "lmstudio-local",
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "max_tokens": 2048
+  },
+  "memory": {
+    "hot_turns": 10,
+    "warm_notes": 5,
+    "cold_sessions": 1,
+    "personal_enabled": true,
+    "scope": "local-only",
+    "allowed_keys": ["user.name", "user.son.name", "user.son.hobby", "project.entrybot.status"],
+    "redact_preview": true
+  },
+  "performance": {
+    "gpu_layers": 35,
+    "precision": "float16",
+    "threads": 12,
+    "ram_limit": "24GB",
+    "streaming": true,
+    "cache_enabled": true,
+    "timeout": 240
+  }
+}

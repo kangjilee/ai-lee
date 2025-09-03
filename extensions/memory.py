@@ -2,15 +2,54 @@ import sqlite3
 import json
 import time
 import os
+import sys
+from pathlib import Path
 from typing import Optional, Dict, Any, List
 
+# Import consent-based memory system
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+
+try:
+    from memory.memory_store import MemoryStore
+except ImportError:
+    # Fallback: direct import from file
+    memory_store_path = project_root / "memory" / "memory_store.py"
+    if memory_store_path.exists():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("memory_store", memory_store_path)
+        memory_store_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(memory_store_module)
+        MemoryStore = memory_store_module.MemoryStore
+    else:
+        MemoryStore = None
+
 class PersistentMemory:
-    """SQLite-based persistent memory for AI-LEE agent"""
+    """SQLite-based persistent memory for AI-LEE agent with consent-based personal storage"""
     
     def __init__(self, db_path: str = "memory/long_term.sqlite"):
         self.db_path = db_path
         self._ensure_db_directory()
         self._init_database()
+        
+        # Initialize consent-based personal memory
+        if MemoryStore is not None:
+            try:
+                # Load settings from config/runtime.json
+                config_path = Path(__file__).parent.parent / "config" / "runtime.json"
+                settings = {}
+                if config_path.exists():
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        settings = json.load(f)
+                
+                self.personal_store = MemoryStore(settings)
+                print("[Memory] 동의 기반 개인기억 시스템 연결됨")
+            except Exception as e:
+                print(f"[Memory] 개인기억 시스템 연결 실패: {e}")
+                self.personal_store = None
+        else:
+            print("[Memory] MemoryStore 클래스를 찾을 수 없음")
+            self.personal_store = None
     
     def _ensure_db_directory(self):
         """Create memory directory if it doesn't exist"""
@@ -49,14 +88,34 @@ class PersistentMemory:
             conn.commit()
     
     def kv_get(self, key: str) -> Optional[str]:
-        """Get value by key from key-value store"""
+        """Get value by key from key-value store with personal memory support"""
+        # First check personal memory store for allowed keys
+        if self.personal_store and key in ["user.name", "user.son.name", "user.son.hobby", "user.hometown", "user.age", "user.hobby"]:
+            result = self.personal_store.recall(key)
+            if result:
+                return result
+        
+        # Fall back to SQLite storage for general data
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute("SELECT value FROM kv WHERE key = ?", (key,))
             row = cursor.fetchone()
             return row[0] if row else None
     
     def kv_set(self, key: str, value: str) -> None:
-        """Set key-value pair in store"""
+        """Set key-value pair with consent-based personal memory routing"""
+        # Check if this is a personal information key
+        personal_keys = ["user.name", "user.son.name", "user.son.hobby", "user.hometown", "user.age", "user.hobby"]
+        
+        if self.personal_store and key in personal_keys:
+            # Use consent-based storage (user already gave consent via "기억해" pattern)
+            success = self.personal_store.remember(key, value, consent=True)
+            if success:
+                print(f"[Memory] 개인정보 저장: {key} = {value}")
+                return
+            else:
+                print(f"[Memory] 개인정보 저장 실패: {key}")
+        
+        # Fall back to SQLite for general data
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 INSERT OR REPLACE INTO kv (key, value, updated_at)

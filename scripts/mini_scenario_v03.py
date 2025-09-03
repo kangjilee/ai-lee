@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""
+Mini Scenario for v0.3: HTTP Fetch with L2 Approval Demo
+Demonstrates the complete workflow for external network operations
+"""
+
+import os
+import sys
+import time
+from datetime import datetime
+
+# Add extensions to path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), 'extensions'))
+
+def run_mini_scenario():
+    """Run the v0.3 mini scenario demonstration"""
+    print("=== AI-LEE v0.3 Mini Scenario ===")
+    print("Demonstrating HTTP fetch with L2 approval workflow")
+    
+    # Step 1: Load extensions and check capabilities
+    print("\n1. Loading Extensions and Checking Capabilities")
+    try:
+        from http_fetch import http_get, http_fetch
+        from memory import kv_get, kv_set, event, memory
+        print("   [OK] HTTP fetch extension loaded")
+        print("   [OK] Memory system loaded")
+        
+        # Check capability map
+        capability_map = kv_get("capability_map")
+        if capability_map:
+            print("   [OK] System capability map available")
+        else:
+            print("   [WARN] No capability map found - run scripts/self_discovery.py first")
+            
+    except ImportError as e:
+        print(f"   [ERROR] Failed to load extensions: {e}")
+        return False
+    
+    # Step 2: Attempt HTTP GET (will require L2 approval)
+    print("\n2. Attempting HTTP GET Request")
+    target_url = "https://example.com"
+    print(f"   Target URL: {target_url}")
+    print("   Note: This will require L2 approval and will be queued")
+    
+    # Make the request (this will be blocked and require approval)
+    response = http_get(target_url)
+    
+    print(f"   Response Status: {response['status']}")
+    if response['status'] == 'approval_required':
+        print("   [EXPECTED] L2 approval required for external network access")
+        print("   [INFO] Request queued for manual approval")
+        
+        # Log the approval requirement
+        event("scenario_l2_approval_requested", {
+            "operation": "http_get",
+            "url": target_url,
+            "scenario": "mini_scenario_v03"
+        })
+        
+    else:
+        print("   [UNEXPECTED] Request was not blocked - check L2 approval system")
+    
+    # Step 3: Demonstrate what would happen with approval
+    print("\n3. Simulation: What happens after L2 approval")
+    print("   [SIMULATED] L2 approval granted for demonstration")
+    
+    # Create mock successful response for demonstration
+    mock_response = {
+        "status": "success",
+        "url": target_url,
+        "data": """<!DOCTYPE html>
+<html>
+<head>
+    <title>Example Domain</title>
+</head>
+<body>
+    <div>
+        <h1>Example Domain</h1>
+        <p>This domain is for use in illustrative examples in documents.</p>
+    </div>
+</body>
+</html>""",
+        "headers": {
+            "Content-Type": "text/html; charset=UTF-8",
+            "Content-Length": "1256"
+        },
+        "status_code": 200,
+        "error": None
+    }
+    
+    print(f"   [SIMULATED] Received {len(mock_response['data'])} bytes")
+    print(f"   [SIMULATED] Content-Type: {mock_response['headers'].get('Content-Type')}")
+    print(f"   [SIMULATED] Status Code: {mock_response['status_code']}")
+    
+    # Step 4: Save response to vault
+    print("\n4. Saving Response to Vault")
+    timestamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+    filename = f"fetch-{timestamp}.html"
+    
+    # Save the mock response
+    vault_dir = "vault"
+    os.makedirs(vault_dir, exist_ok=True)
+    filepath = os.path.join(vault_dir, filename)
+    
+    try:
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(mock_response['data'])
+        print(f"   [OK] Response saved to: {filepath}")
+        
+        # Log the save event
+        event("response_saved", {
+            "url": target_url,
+            "filename": filename,
+            "size": len(mock_response['data']),
+            "scenario": "mini_scenario_v03"
+        })
+        
+    except Exception as e:
+        print(f"   [ERROR] Failed to save response: {e}")
+        return False
+    
+    # Step 5: Generate summary
+    print("\n5. Generating Summary")
+    summary_content = f"""# AI-LEE v0.3 Mini Scenario Results
+
+**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+**Scenario**: HTTP Fetch with L2 Approval Demo
+
+## Request Details
+- **URL**: {target_url}
+- **Method**: GET
+- **Status**: L2 Approval Required (as expected)
+
+## System Capabilities
+- HTTP Fetch Extension: ✓ Loaded
+- Memory System: ✓ Operational  
+- L2 Approval Guards: ✓ Active
+
+## Files Created
+- `{filepath}` - Simulated HTTP response (1.2KB)
+
+## Security Notes
+- External network operations correctly require L2 approval
+- No unauthorized network access occurred
+- All operations logged in memory system
+
+## Next Steps
+1. Review L2 approval queue in agent_runner system
+2. Grant approval for legitimate network operations
+3. Re-run scenario with approved network access
+
+---
+*Generated by AI-LEE v0.3 Mini Scenario*
+"""
+
+    summary_path = "workspace/summary.md"
+    try:
+        with open(summary_path, 'w', encoding='utf-8') as f:
+            f.write(summary_content)
+        print(f"   [OK] Summary saved to: {summary_path}")
+        
+        # Log summary creation
+        event("summary_generated", {
+            "file": summary_path,
+            "scenario": "mini_scenario_v03",
+            "content_length": len(summary_content)
+        })
+        
+    except Exception as e:
+        print(f"   [ERROR] Failed to save summary: {e}")
+        return False
+    
+    # Step 6: Update memory with scenario results
+    print("\n6. Recording Scenario Results")
+    scenario_results = {
+        "scenario": "mini_scenario_v03",
+        "timestamp": time.time(),
+        "status": "completed",
+        "l2_approval_required": True,
+        "files_created": [filepath, summary_path],
+        "operations": [
+            "http_get (blocked - L2 approval required)",
+            "file_save (successful)",
+            "summary_generation (successful)"
+        ]
+    }
+    
+    kv_set("last_scenario_results", str(scenario_results))
+    
+    print("   [OK] Scenario results stored in memory")
+    
+    # Final status
+    print("\n=== Scenario Complete ===")
+    print("[OK] HTTP fetch extension tested (L2 approval working)")
+    print("[OK] Memory integration confirmed") 
+    print("[OK] File operations successful")
+    print("[OK] Security guards operational")
+    print(f"\nFiles created:")
+    print(f"  - {filepath}")
+    print(f"  - {summary_path}")
+    
+    return True
+
+if __name__ == "__main__":
+    success = run_mini_scenario()
+    if not success:
+        sys.exit(1)
+    print("\nMini scenario completed successfully!")

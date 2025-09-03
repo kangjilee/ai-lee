@@ -1,8 +1,50 @@
-# .gitignore 내용
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Node.js
 node_modules/
+npm-debug.log*
+
+# System files
 .DS_Store
-exports/
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+thumbs.db
+desktop.ini
+
+# AI-LEE specific exclusions
+exports/**
+memory/**
+vault/**
+workspace/**
+*.sqlite
+*.sqlite-journal
+*.log
+
+# Environment and config
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Archives
 *.zip
+*.tar.gz
+*.rar
