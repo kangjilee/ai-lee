@@ -327,18 +327,30 @@ def call_llm_or_fail(messages, *, is_chat: bool):
     t0 = time.time()
     try:
         import openai
-        client = openai.OpenAI(base_url=BASE_URL, api_key=LLM_API_KEY)
-        
-        resp = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
-            temperature=AI_CHAT_TEMPERATURE if is_chat else AI_TEMPERATURE,
-            top_p=AI_CHAT_TOP_P if is_chat else 1.0,
-            frequency_penalty=AI_CHAT_FREQ_PENALTY if is_chat else 0.0,
-            presence_penalty=AI_CHAT_PRES_PENALTY if is_chat else 0.0,
-            max_tokens=AI_CHAT_MAX_TOKENS if is_chat else AI_MAX_TOKENS,
+        client = openai.OpenAI(
+            base_url=BASE_URL,
+            api_key=LLM_API_KEY,
+            timeout=120.0,   # 읽기 대기 충분히
+            max_retries=2    # 일시 끊김 자동 재시도
         )
-        raw = resp.choices[0].message.content or ""
+        
+        # Use continuation system for robust generation
+        from tools.continuation import generate_until_done
+        
+        request_kwargs = {
+            "temperature": AI_CHAT_TEMPERATURE if is_chat else AI_TEMPERATURE,
+            "top_p": AI_CHAT_TOP_P if is_chat else 1.0,
+            "frequency_penalty": AI_CHAT_FREQ_PENALTY if is_chat else 0.0,
+            "presence_penalty": AI_CHAT_PRES_PENALTY if is_chat else 0.0,
+        }
+        
+        chunk_tokens = AI_CHAT_MAX_TOKENS if is_chat else AI_MAX_TOKENS
+        raw = generate_until_done(
+            client, MODEL, messages,
+            chunk_tokens=chunk_tokens,
+            max_continuations=6,
+            request_kwargs=request_kwargs
+        )
         
         # cp949 인코딩 호환성을 위한 강력한 문자 정화
         import re
@@ -353,8 +365,7 @@ def call_llm_or_fail(messages, *, is_chat: bool):
             raw = re.sub(r'[^\u0000-\u007F\uAC00-\uD7A3\s]', '', raw)
         
         dur = (time.time() - t0) * 1000
-        usage = getattr(resp, "usage", None)
-        _dbg(f"LLM OK  {int(dur)}ms  usage={getattr(usage,'prompt_tokens',None)}/{getattr(usage,'completion_tokens',None)}  len={len(raw)}")
+        _dbg(f"LLM OK  {int(dur)}ms  continuation_len={len(raw)}")
         return raw
     except Exception as e:
         # 실패 → 상태 갱신 + 진실한 에러 로그
