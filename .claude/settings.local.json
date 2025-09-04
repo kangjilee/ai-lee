@@ -31,6 +31,12 @@
       "Bash(chmod:*)",
       "Bash(gh api:*)",
       "Bash(gh repo create:*)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)",
+      "Bash(powershell.exe:*)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\temp_repo\\code_20250904-154759/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\temp_repo\\code_20250904-154759\\.git/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)"
     ],
     "deny": [],
