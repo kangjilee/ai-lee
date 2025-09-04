@@ -56,7 +56,15 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Bash(bash:*)"
     ],
     "deny": [],
     "ask": []
