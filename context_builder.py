@@ -108,12 +108,29 @@ def build_previous_context(store, token_limit: int = 600) -> str:
         if profile: 
             blocks.append(f"[PROFILE]\n{json.dumps(profile, ensure_ascii=False)}")
         
-        # 선호도 블록 (3-Layer)
+        # 선호도 블록 (3-Layer) - 중첩 구조를 플랫하게 변환
         if preferences:
-            pref_lines = []
-            for key, score in sorted(preferences.items(), key=lambda x: x[1], reverse=True):
-                pref_lines.append(f"- {key}: {score:.2f}")
-            blocks.append("[PREFERENCES]\n" + "\n".join(pref_lines[:6]))
+            flat_prefs = []
+            for key, value in preferences.items():
+                if isinstance(value, dict):
+                    # 중첩 구조: {"게임/장르": {"협동 슈터": 0.78, ...}}
+                    for tag, score in value.items():
+                        try:
+                            flat_prefs.append((f"{key}/{tag}", float(score)))
+                        except (ValueError, TypeError):
+                            continue
+                elif isinstance(value, (int, float)):
+                    # 플랫 구조: {"user/협동 슈터": 0.78}
+                    try:
+                        flat_prefs.append((key, float(value)))
+                    except (ValueError, TypeError):
+                        continue
+            
+            if flat_prefs:
+                pref_lines = []
+                for key, score in sorted(flat_prefs, key=lambda x: x[1], reverse=True)[:6]:
+                    pref_lines.append(f"- {key}: {score:.2f}")
+                blocks.append("[PREFERENCES]\n" + "\n".join(pref_lines))
         
         # 사실 블록
         if facts_top:   

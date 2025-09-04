@@ -145,7 +145,13 @@ def get_sensitivity(key: str, value: str) -> str:
     """민감도 판정"""
     key_lower = key.lower()
     
-    # 키 기반 민감도
+    # 키 기반 민감도 (정확 매칭 우선)
+    if "name" in key_lower or ".name" in key_lower:
+        return "high"
+    if "phone" in key_lower or "전화" in key_lower:
+        return "high"
+        
+    # 일반 키워드 매칭
     for sensitive_word, level in SENSITIVITY_MAP.items():
         if sensitive_word in key_lower:
             return level

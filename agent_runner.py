@@ -175,24 +175,31 @@ except Exception:
 # 하이브리드 메모리 플래그 (UNIFIED_MEMORY 잔재 제거)
 HYBRID_MEMORY_AVAILABLE = bool(SETTINGS.get("memory", {}).get("hybrid_enabled", True))
 
-# 하이브리드 메모리 시스템 초기화
-print("[AgentRunner] 하이브리드 메모리 시스템 초기화 중...")
+# 메모리 시스템 초기화 (Enhanced → Hybrid fallback)
+print("[AgentRunner] 메모리 시스템 초기화 중...")
+global_memory = None
 try:
-    from hybrid_memory_handler import hybrid_memory_handler, handle_confirmation_command, get_pending_items_summary
-    from llm_analysis_bridge import analyze_conversation_llm, summarize_transcript
-    from memory.memory_store import MemoryStore
-    print("[AgentRunner] 하이브리드 메모리 시스템 연결됨")
-    print("ENTER_HYBRID")
-except ImportError as e:
-    HYBRID_MEMORY_AVAILABLE = False
-    print(f"[AgentRunner] 하이브리드 메모리 시스템 없음: {e}")
+    from enhanced_memory_system import create_enhanced_memory
+    global_memory = create_enhanced_memory(SETTINGS)
+    print("[AgentRunner] Enhanced 3-Layer 메모리 시스템 연결됨")
+    print("ENTER_HYBRID_ENHANCED")
+except ImportError as e1:
+    try:
+        from hybrid_memory_handler import hybrid_memory_handler, handle_confirmation_command, get_pending_items_summary
+        from llm_analysis_bridge import analyze_conversation_llm, summarize_transcript
+        from memory.memory_store import MemoryStore
+        global_memory = MemoryStore(SETTINGS)
+        print("[AgentRunner] 기존 하이브리드 메모리 시스템 연결됨")
+        print("ENTER_HYBRID")
+    except ImportError as e2:
+        HYBRID_MEMORY_AVAILABLE = False
+        print(f"[AgentRunner] 모든 메모리 시스템 실패: Enhanced={str(e1)[:50]}..., Hybrid={str(e2)[:50]}...")
 
-# 전역 메모리 인스턴스 생성 (SSOT)
-if HYBRID_MEMORY_AVAILABLE:
-    global_memory = MemoryStore(SETTINGS)
-    print(f"[AgentRunner] 글로벌 메모리 초기화 완료")
+# 메모리 시스템 상태 확인
+if global_memory:
+    print(f"[AgentRunner] 글로벌 메모리 초기화 완료: {type(global_memory).__name__}")
 else:
-    global_memory = None
+    print("[AgentRunner] 메모리 시스템 비활성화 - 기본 모드로 실행")
 
 # 컨텍스트 캐싱 (성능 최적화)
 _context_cache = {}

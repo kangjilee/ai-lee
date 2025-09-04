@@ -7,13 +7,37 @@
 import json
 import time
 import os
+import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
 from memory.memory_store import MemoryStore
-from memory.three_layer_memory import ThreeLayerMemory  
-from memory.vector_search import VectorMemorySearch
 from memory.normalize import normalize_value, get_sensitivity, extract_entity_from_key
+
+# 3-Layer Memory 방어적 import
+try:
+    from memory.three_layer_memory import ThreeLayerMemory  
+except Exception as e:
+    logging.warning(f"[EnhancedMemory] three_layer fallback: {e}")
+    class ThreeLayerMemory:
+        def __init__(self, events_path, kv_path): 
+            self.kv = {"profile": {}, "preferences": {}, "routines": {}, "facts_top": [], "summary": ""}
+        def record_event(self, **kwargs): pass
+        def get_context(self, token_limit=600): return ""
+        def decay_scores(self): pass
+        def update_rolling_summary(self, *args, **kwargs): pass
+        def search_episodes(self, **kwargs): return []
+
+# Vector Search 방어적 import
+try:
+    from memory.vector_search import VectorMemorySearch
+except Exception as e:
+    logging.warning(f"[EnhancedMemory] vector disabled: {e}")
+    VectorMemorySearch = None
+
+# 로깅 설정
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("EnhancedMemory")
 
 class EnhancedMemorySystem:
     """3-Layer 메모리 시스템 + 벡터 검색 통합"""
@@ -32,16 +56,17 @@ class EnhancedMemorySystem:
         
         # 벡터 검색 (선택적)
         self.vector_search = None
-        if os.getenv("ENABLE_VECTOR_SEARCH", "false").lower() == "true":
+        vector_enabled = os.getenv("ENABLE_VECTOR_SEARCH", "false").lower() in {"1", "true", "yes", "on"}
+        if vector_enabled and VectorMemorySearch:
             try:
                 self.vector_search = VectorMemorySearch()
-                print("[EnhancedMemory] 벡터 검색 활성화")
+                log.info("벡터 검색 활성화")
             except Exception as e:
-                print(f"[EnhancedMemory] 벡터 검색 비활성화: {e}")
+                log.error(f"벡터 검색 초기화 실패: {e}")
         
         # 통계 
         self.turn_count = 0
-        print("[EnhancedMemory] 3-Layer 메모리 시스템 초기화 완료")
+        log.info("3-Layer 메모리 시스템 초기화 완료")
     
     # =============================================================================
     # 기존 인터페이스 호환성 (memory_store.py 래핑)
@@ -117,19 +142,24 @@ class EnhancedMemorySystem:
         return result
     
     def verified_delete(self, key: str) -> Dict[str, Any]:
-        """기존 verified_delete + 3-Layer"""
+        """기존 verified_delete + 3-Layer (삭제 전 값 Evidence 포함)"""
+        # 삭제 전 값 읽기 (Evidence용)
+        old_value = self.recall(key)
+        
         result = self.store.verified_delete(key)
         
         if result.get("ok"):
-            # 삭제 이벤트 기록
-            entity = extract_entity_from_key(key) 
+            # 삭제 이벤트 기록 (삭제된 값 포함)
+            entity = extract_entity_from_key(key)
+            delete_text = f"삭제: {key}={old_value}" if old_value else f"삭제: {key}"
+            
             self.three_layer.record_event(
                 entity=entity,
                 kind="delete",
-                value=key,
+                value=old_value or key,
                 confidence=1.0,
                 source="system",
-                text=f"삭제: {key}"
+                text=delete_text
             )
         
         return result
@@ -186,18 +216,8 @@ class EnhancedMemorySystem:
                     # 민감도 확인
                     sensitivity = get_sensitivity(key_template, match)
                     
-                    # 자동 저장 가능한지 확인
-                    if sensitivity == "low" or confidence >= 0.9:
-                        result = self.verified_save(key_template, match)
-                        if result.get("ok"):
-                            extracted.append({
-                                "key": key_template,
-                                "value": match,
-                                "confidence": confidence,
-                                "sensitivity": sensitivity,
-                                "auto_saved": True
-                            })
-                    else:
+                    # 민감정보 게이팅: high/medium은 항상 승인 필요
+                    if sensitivity in ("high", "medium"):
                         # 승인 대기
                         extracted.append({
                             "key": key_template, 
@@ -207,6 +227,37 @@ class EnhancedMemorySystem:
                             "auto_saved": False,
                             "reason": "민감정보-승인필요"
                         })
+                    else:
+                        # low만 자동저장 허용 (confidence 체크)
+                        if confidence >= 0.9:
+                            result = self.verified_save(key_template, match)
+                            if result.get("ok"):
+                                extracted.append({
+                                    "key": key_template,
+                                    "value": match,
+                                    "confidence": confidence,
+                                    "sensitivity": sensitivity,
+                                    "auto_saved": True
+                                })
+                            else:
+                                extracted.append({
+                                    "key": key_template,
+                                    "value": match,
+                                    "confidence": confidence,
+                                    "sensitivity": sensitivity,
+                                    "auto_saved": False,
+                                    "reason": "저장실패"
+                                })
+                        else:
+                            # 신뢰도 부족
+                            extracted.append({
+                                "key": key_template,
+                                "value": match,
+                                "confidence": confidence,
+                                "sensitivity": sensitivity,
+                                "auto_saved": False,
+                                "reason": "신뢰도부족"
+                            })
         
         return extracted
     
@@ -251,7 +302,7 @@ class EnhancedMemorySystem:
                         "score": vr.get("final_score", 0)
                     })
             except Exception as e:
-                print(f"[EnhancedMemory] 벡터 검색 실패: {e}")
+                log.error(f"벡터 검색 실패: {e}")
         
         # 4. 요약 생성
         total_matches = len(results["semantic_facts"]) + len(results["episodic_evidence"]) + len(results["vector_matches"])
@@ -281,8 +332,10 @@ class EnhancedMemorySystem:
             
             # 추출된 정보가 있으면 요약에 반영
             if extracted:
-                summary_text = f"대화에서 추출: " + ", ".join([f"{e['key']}={e['value']}" for e in extracted if e.get('auto_saved')])
-                self.three_layer.update_rolling_summary(summary_text)
+                auto_saved = [e for e in extracted if e.get('auto_saved')]
+                if auto_saved:
+                    summary_text = f"대화에서 추출: " + ", ".join([f"{e['key']}={e['value']}" for e in auto_saved])
+                    self.three_layer.update_rolling_summary(summary_text)
             
             # 벡터 인덱싱 (대화 전체)
             if self.vector_search:
@@ -296,10 +349,11 @@ class EnhancedMemorySystem:
                 }
                 self.vector_search.index_event(conv_event)
             
-            print(f"[EnhancedMemory] 대화 턴 기록: {len(extracted)}개 정보 추출")
+            if extracted:
+                log.info(f"대화 턴 기록: {len(extracted)}개 정보 추출")
             return extracted
         except Exception as e:
-            print(f"[EnhancedMemory] 대화 기록 실패: {e}")
+            log.error(f"대화 기록 실패: {e}")
             return []
     
     def _infer_kind_from_key(self, key: str) -> str:
