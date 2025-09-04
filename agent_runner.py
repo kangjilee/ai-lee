@@ -277,7 +277,19 @@ TOOLS_DEFAULT = os.getenv("TOOLS_DEFAULT", "ask").lower()  # ask | on | off
 REQUIRE_LLM_FOR_CHAT = os.getenv("REQUIRE_LLM_FOR_CHAT", "true").lower() == "true"
 DEBUG_CALLS = os.getenv("DEBUG_CALLS", "false").lower() == "true"
 
-BASE_URL = os.getenv("BASE_URL", os.getenv("AI_BASE_URL", "http://127.0.0.1:1234/v1"))
+# LLM Health Check Integration
+from tools.llm_health import pick_healthy_endpoint
+ep = pick_healthy_endpoint()
+BASE_URL = ep["base_url"] 
+MODEL = ep["model"]
+LLM_API_KEY = ep["api_key"]
+if ep.get("source") == "unhealthy":
+    print("[LLM] HEALTHCHECK FAIL → local endpoint unreachable. Check LM Studio or set AI_FALLBACK_BASE_URL.", flush=True)
+elif ep.get("source") == "fallback":
+    print(f"[LLM] Primary unhealthy → FALLBACK in use: {ep['base_url']}", flush=True)
+else:
+    print(f"[LLM] PRIMARY healthy → using: {ep['base_url']}", flush=True)
+
 AI_TEMPERATURE = float(os.getenv("AI_TEMPERATURE", "0.3"))
 AI_MAX_TOKENS = int(os.getenv("AI_MAX_TOKENS", "1024"))
 
@@ -288,7 +300,6 @@ AI_CHAT_TOP_P = float(os.getenv("AI_CHAT_TOP_P", "0.9"))
 AI_CHAT_FREQ_PENALTY = float(os.getenv("AI_CHAT_FREQ_PENALTY", "0.4"))
 AI_CHAT_PRES_PENALTY = float(os.getenv("AI_CHAT_PRES_PENALTY", "0.6"))
 AI_CHAT_MAX_TOKENS = int(os.getenv("AI_CHAT_MAX_TOKENS", "160"))
-MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-20b")
 
 # LLM Health Status
 LLM_ONLINE = True  # 기본값을 True로 변경 - healthcheck에서 실제 상태 확인
@@ -316,7 +327,7 @@ def call_llm_or_fail(messages, *, is_chat: bool):
     t0 = time.time()
     try:
         import openai
-        client = openai.OpenAI(base_url=BASE_URL, api_key="lm-studio")
+        client = openai.OpenAI(base_url=BASE_URL, api_key=LLM_API_KEY)
         
         resp = client.chat.completions.create(
             model=MODEL,
