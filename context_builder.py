@@ -53,16 +53,21 @@ def _read_json(path: str) -> Optional[Dict]:
 
 def build_previous_context(store, token_limit: int = 600) -> str:
     """
-    이전 맥락 구성 - 요약, 프로필, 사실, 최근 이벤트 통합 (새 형식)
+    이전 맥락 구성 - 향상된 3-Layer 메모리 시스템 사용
     
     Args:
-        store: 메모리 저장소
+        store: 메모리 저장소 (MemoryStore 또는 EnhancedMemorySystem)
         token_limit: 토큰 제한 (대략적)
     
     Returns:
         str: 구성된 컨텍스트
     """
     try:
+        # 향상된 메모리 시스템인지 확인
+        if hasattr(store, 'get_enhanced_context'):
+            return store.get_enhanced_context(token_limit)
+        
+        # 기존 로직 (호환성)
         kv = _load_json(KV_PATH)
         ev = _load_events(50)
         
@@ -70,6 +75,10 @@ def build_previous_context(store, token_limit: int = 600) -> str:
         profile = kv.get("profile", {})
         summary = kv.get("summary", "")
         facts_top = kv.get("facts_top", [])[:10]
+        
+        # 3-Layer 형식 우선 확인
+        preferences = kv.get("preferences", {})
+        routines = kv.get("routines", {})
         
         # 일반 KV 항목에서 사실 추출 (user.* 우선)
         if not facts_top:
@@ -92,14 +101,32 @@ def build_previous_context(store, token_limit: int = 600) -> str:
             if len(recent) >= 8:
                 break
         
-        # 블록 구성
+        # 블록 구성 (3-Layer 우선)
         blocks = []
         if summary: 
             blocks.append(f"[SUMMARY]\n{summary}")
         if profile: 
             blocks.append(f"[PROFILE]\n{json.dumps(profile, ensure_ascii=False)}")
+        
+        # 선호도 블록 (3-Layer)
+        if preferences:
+            pref_lines = []
+            for key, score in sorted(preferences.items(), key=lambda x: x[1], reverse=True):
+                pref_lines.append(f"- {key}: {score:.2f}")
+            blocks.append("[PREFERENCES]\n" + "\n".join(pref_lines[:6]))
+        
+        # 사실 블록
         if facts_top:   
             blocks.append(f"[FACTS]\n" + "\n".join(f"- {x}" for x in facts_top))
+        
+        # 루틴 블록 (3-Layer)
+        if routines:
+            routine_lines = []
+            for entity, entity_routines in routines.items():
+                routine_lines.append(f"{entity}: {', '.join(entity_routines)}")
+            blocks.append("[ROUTINES]\n" + "\n".join(routine_lines))
+        
+        # 최근 이벤트
         if recent:  
             blocks.append(f"[RECENT]\n" + "\n".join(f"- {x}" for x in recent))
 
