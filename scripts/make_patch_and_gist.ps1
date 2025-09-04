@@ -102,7 +102,7 @@ try {
 
 Write-Host "[INFO] GitHub CLI authenticated, creating private gist..." -ForegroundColor Green
 
-# Gist 생성 (비공개) - stdin으로 파이프하여 경로/따옴표 문제 방지
+# Gist 생성 (비공개) - stdin으로 파이프, 실패시 gh api 폴백
 $gistUrl = ""
 if ($patchSize -gt 0 -and $maskedSize -gt 0) {
     try {
@@ -111,14 +111,38 @@ if ($patchSize -gt 0 -and $maskedSize -gt 0) {
         $gistUrl = $content | gh gist create -d "AI-LEE patch $ts" -f ("ai-lee_$ts.patch") 2>$null
         
         if ($LASTEXITCODE -eq 0 -and $gistUrl) {
-            Write-Host "[SUCCESS] Gist created successfully" -ForegroundColor Green
+            Write-Host "[SUCCESS] Gist created successfully with gh gist create" -ForegroundColor Green
         } else {
-            throw "Failed to create gist"
+            throw "gh gist create failed"
         }
     } catch {
-        Write-Host "[ERROR] gh gist create failed. exit=$LASTEXITCODE" -ForegroundColor Red
-        Write-Host "Local: $patchFile" -ForegroundColor Yellow
-        $gistUrl = "file://$PWD/$patchFile"
+        Write-Host "[WARN] gh gist create failed (exit=$LASTEXITCODE), trying gh api fallback..." -ForegroundColor Yellow
+        
+        # gh api POST /gists 로 폴백 (비공개)
+        try {
+            $filename = "ai-lee_$ts.patch"
+            $jsonPayload = @{
+                description = "AI-LEE patch $ts"
+                public = $false
+                files = @{
+                    $filename = @{
+                        content = $content
+                    }
+                }
+            } | ConvertTo-Json -Depth 3 -Compress
+            
+            $gistResponse = $jsonPayload | gh api POST /gists --input - 2>$null | ConvertFrom-Json
+            if ($gistResponse -and $gistResponse.html_url) {
+                $gistUrl = $gistResponse.html_url
+                Write-Host "[SUCCESS] Gist created successfully with gh api fallback" -ForegroundColor Green
+            } else {
+                throw "gh api also failed"
+            }
+        } catch {
+            Write-Host "[ERROR] Both gh gist create and gh api failed. exit=$LASTEXITCODE" -ForegroundColor Red
+            Write-Host "Local: $patchFile" -ForegroundColor Yellow
+            $gistUrl = "file://$PWD/$patchFile"
+        }
     }
 } else {
     Write-Host "[WARN] Empty patch, creating placeholder gist" -ForegroundColor Yellow

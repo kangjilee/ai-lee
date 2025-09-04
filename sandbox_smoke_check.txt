@@ -4,3 +4,4 @@
 // smoke4
 // smoke5
 // smoke6
+// hook test
