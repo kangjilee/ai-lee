@@ -22,24 +22,25 @@ Write-Host "[INFO] Generating patch for timestamp: $ts" -ForegroundColor Green
 $patchFile = "exports/ai-lee_$ts.patch"
 
 try {
-    # staged changes 확인
-    $stagedChanges = git diff --staged --quiet 2>$null
-    $LASTEXITCODE = 0  # PowerShell에서 git 종료 코드 리셋
+    # 현재 커밋에 대한 패치 생성 (HEAD~1..HEAD)
+    Write-Host "[INFO] Creating patch for current commit (HEAD~1..HEAD)" -ForegroundColor Cyan
     
+    # 첫 커밋인지 확인
+    $hasParent = git rev-parse --verify HEAD~1 2>$null
     if ($LASTEXITCODE -eq 0) {
-        # staged changes가 없으면 HEAD와의 diff 생성
-        Write-Host "[INFO] No staged changes, creating patch from HEAD" -ForegroundColor Yellow
-        $diffOutput = git diff --no-ext-diff --binary HEAD 2>$null
-        if ($LASTEXITCODE -ne 0 -or -not $diffOutput) {
-            Write-Host "[WARN] No changes detected, creating empty patch" -ForegroundColor Yellow
-            "# No changes detected at $ts" | Out-File -FilePath $patchFile -Encoding UTF8
-        } else {
-            $diffOutput | Out-File -FilePath $patchFile -Encoding UTF8
-        }
+        # HEAD~1이 존재하면 diff 사용
+        git diff --no-ext-diff --binary HEAD~1..HEAD | Out-File -FilePath $patchFile -Encoding UTF8
     } else {
-        # staged changes가 있으면 staged diff 생성
-        Write-Host "[INFO] Creating patch from staged changes" -ForegroundColor Cyan
-        git diff --no-ext-diff --binary --staged | Out-File -FilePath $patchFile -Encoding UTF8
+        # 첫 커밋이면 git show 사용
+        Write-Host "[INFO] First commit detected, using git show HEAD" -ForegroundColor Yellow
+        git show --no-ext-diff --binary --format=format: HEAD | Out-File -FilePath $patchFile -Encoding UTF8
+    }
+    
+    # 패치가 비어있는지 확인
+    $patchContent = Get-Content -Path $patchFile -Raw -ErrorAction SilentlyContinue
+    if (-not $patchContent -or $patchContent.Trim() -eq "") {
+        Write-Host "[WARN] No changes in current commit, creating placeholder" -ForegroundColor Yellow
+        "# No changes in current commit at $ts" | Out-File -FilePath $patchFile -Encoding UTF8
     }
 } catch {
     Write-Host "[WARN] Git diff failed, creating empty patch" -ForegroundColor Yellow
@@ -101,20 +102,22 @@ try {
 
 Write-Host "[INFO] GitHub CLI authenticated, creating private gist..." -ForegroundColor Green
 
-# Gist 생성 (비공개)
+# Gist 생성 (비공개) - stdin으로 파이프하여 경로/따옴표 문제 방지
 $gistUrl = ""
 if ($patchSize -gt 0 -and $maskedSize -gt 0) {
     try {
-        # 패치에 내용이 있을 때만 업로드
-        $gistUrl = gh gist create $patchFile --description "AI-LEE patch $ts (auto-generated)" --private --filename "ai-lee_$ts.patch" 2>$null
+        # 패치 파일 내용을 stdin으로 파이프해서 Gist 생성
+        $content = Get-Content -Raw $patchFile
+        $gistUrl = $content | gh gist create -d "AI-LEE patch $ts" -f ("ai-lee_$ts.patch") 2>$null
         
-        if ($gistUrl) {
+        if ($LASTEXITCODE -eq 0 -and $gistUrl) {
             Write-Host "[SUCCESS] Gist created successfully" -ForegroundColor Green
         } else {
             throw "Failed to create gist"
         }
     } catch {
-        Write-Host "[ERROR] Failed to create gist, falling back to local storage" -ForegroundColor Yellow
+        Write-Host "[ERROR] gh gist create failed. exit=$LASTEXITCODE" -ForegroundColor Red
+        Write-Host "Local: $patchFile" -ForegroundColor Yellow
         $gistUrl = "file://$PWD/$patchFile"
     }
 } else {

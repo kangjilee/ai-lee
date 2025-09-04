@@ -12,20 +12,25 @@ mkdir -p exports
 
 echo "[INFO] Generating patch for timestamp: $ts"
 
-# Git 변경사항 확인 및 패치 생성
+# Git 변경사항 확인 및 패치 생성 (HEAD~1..HEAD)
 patch_file="exports/ai-lee_${ts}.patch"
 
-if git diff --staged --quiet 2>/dev/null; then
-    # staged changes가 없으면 HEAD와의 diff 생성
-    echo "[INFO] No staged changes, creating patch from HEAD"
-    git diff --no-ext-diff --binary HEAD > "$patch_file" || {
-        echo "[WARN] No changes detected, creating empty patch"
-        echo "# No changes detected at $ts" > "$patch_file"
-    }
+echo "[INFO] Creating patch for current commit (HEAD~1..HEAD)"
+
+# 첫 커밋인지 확인
+if git rev-parse --verify HEAD~1 &>/dev/null; then
+    # HEAD~1이 존재하면 diff 사용
+    git diff --no-ext-diff --binary HEAD~1..HEAD > "$patch_file"
 else
-    # staged changes가 있으면 staged diff 생성
-    echo "[INFO] Creating patch from staged changes"
-    git diff --no-ext-diff --binary --staged > "$patch_file"
+    # 첫 커밋이면 git show 사용
+    echo "[INFO] First commit detected, using git show HEAD"
+    git show --no-ext-diff --binary --format=format: HEAD > "$patch_file"
+fi
+
+# 패치가 비어있는지 확인
+if [ ! -s "$patch_file" ]; then
+    echo "[WARN] No changes in current commit, creating placeholder"
+    echo "# No changes in current commit at $ts" > "$patch_file"
 fi
 
 # 파일 크기 확인
@@ -75,19 +80,17 @@ fi
 
 echo "[INFO] GitHub CLI authenticated, creating private gist..."
 
-# Gist 생성 (비공개)
+# Gist 생성 (비공개) - stdin으로 파이프하여 경로 문제 방지
 gist_url=""
 if [ "$patch_size" -gt 0 ] && [ "$masked_size" -gt 0 ]; then
-    # 패치에 내용이 있을 때만 업로드
-    gist_url=$(gh gist create "$patch_file" \
-        --description "AI-LEE patch $ts (auto-generated)" \
-        --private \
-        --filename "ai-lee_$ts.patch" 2>/dev/null || echo "")
+    # 패치 파일 내용을 stdin으로 파이프해서 Gist 생성
+    gist_url=$(gh gist create -d "AI-LEE patch ${ts}" -f "ai-lee_${ts}.patch" - < "$patch_file" 2>/dev/null || echo "")
         
     if [ -n "$gist_url" ]; then
         echo "[SUCCESS] Gist created successfully"
     else
-        echo "[ERROR] Failed to create gist, falling back to local storage"
+        echo "[ERROR] gh gist create failed. exit=$?"
+        echo "Local: $patch_file"
         gist_url="file://$PWD/$patch_file"
     fi
 else
