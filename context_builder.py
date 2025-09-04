@@ -5,17 +5,44 @@
 
 import json
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from memory.memory_store import MemoryStore
 
+try:
+    from config.paths import KV_PATH, EVENTS_PATH
+except ImportError:
+    KV_PATH = "memory/kv.json"
+    EVENTS_PATH = "memory/events.jsonl"
+
 # 요약 및 스냅샷 파일 경로
 ROLLING_SUMMARY_PATH = "memory/rolling_summary.json"
 SNAPSHOT_PATH = "memory/profile_snapshot.json"
 
+def _load_json(path):
+    """JSON 파일 로드"""
+    try:
+        with open(path, "r", encoding="utf-8") as f: 
+            return json.load(f)
+    except: 
+        return {}
+
+def _load_events(n=50) -> List[dict]:
+    """최근 이벤트 로드"""
+    out = []
+    try:
+        with open(EVENTS_PATH, "r", encoding="utf-8") as f:
+            for line in f.readlines()[-n:]:
+                if line.strip():
+                    out.append(json.loads(line))
+    except: 
+        pass
+    return out
+
 def _read_json(path: str) -> Optional[Dict]:
-    """JSON 파일 안전 읽기"""
+    """JSON 파일 안전 읽기 (기존 호환)"""
     try:
         if os.path.exists(path):
             with open(path, 'r', encoding='utf-8') as f:
@@ -24,18 +51,73 @@ def _read_json(path: str) -> Optional[Dict]:
         pass
     return None
 
-def build_previous_context(mem: MemoryStore, token_limit: int = 600) -> str:
+def build_previous_context(store, token_limit: int = 600) -> str:
     """
-    이전 맥락 구성 - 요약, 프로필, 사실, 최근 이벤트 통합
+    이전 맥락 구성 - 요약, 프로필, 사실, 최근 이벤트 통합 (새 형식)
     
     Args:
-        mem: 메모리 저장소
+        store: 메모리 저장소
         token_limit: 토큰 제한 (대략적)
     
     Returns:
         str: 구성된 컨텍스트
     """
-    
+    try:
+        kv = _load_json(KV_PATH)
+        ev = _load_events(50)
+        
+        # KV에서 메타 정보 추출
+        profile = kv.get("profile", {})
+        summary = kv.get("summary", "")
+        facts_top = kv.get("facts_top", [])[:10]
+        
+        # 일반 KV 항목에서 사실 추출 (user.* 우선)
+        if not facts_top:
+            facts_top = []
+            for key, item in kv.items():
+                if key.startswith("user.") and isinstance(item, dict):
+                    value = item.get("value", "")
+                    if value:
+                        facts_top.append(f"{key} = {value}")
+                if len(facts_top) >= 10:
+                    break
+        
+        # 최근 이벤트 추출 (save, delete, note 타입만)
+        recent = []
+        for e in ev:
+            if e.get("role") in ("save", "delete", "note", "auto_save", "confirmed_save"):
+                msg = e.get("text", "")[:160]
+                if msg:
+                    recent.append(msg)
+            if len(recent) >= 8:
+                break
+        
+        # 블록 구성
+        blocks = []
+        if summary: 
+            blocks.append(f"[SUMMARY]\n{summary}")
+        if profile: 
+            blocks.append(f"[PROFILE]\n{json.dumps(profile, ensure_ascii=False)}")
+        if facts_top:   
+            blocks.append(f"[FACTS]\n" + "\n".join(f"- {x}" for x in facts_top))
+        if recent:  
+            blocks.append(f"[RECENT]\n" + "\n".join(f"- {x}" for x in recent))
+
+        text = "\n\n".join(blocks).strip()
+        
+        # 간단한 토큰 가늠: 길면 최근부터 자르기
+        if len(text) > token_limit * 4:
+            text = "\n\n".join(blocks[:-1])  # RECENT 제거
+            
+        return text
+        
+    except Exception as e:
+        print(f"[ContextBuilder] 컨텍스트 구성 실패: {e}")
+        return ""
+
+# 기존 함수도 유지 (호환성)
+def build_previous_context_legacy(mem: MemoryStore, token_limit: int = 600) -> str:
+    """기존 형식 유지 (호환성)"""
     blocks = []
     
     try:
@@ -137,8 +219,19 @@ def update_profile_snapshot(facts: Dict[str, str]):
     except Exception as e:
         print(f"[ContextBuilder] 프로필 스냅샷 업데이트 실패: {e}")
 
-def auto_maintain_context(mem: MemoryStore, session_turn_count: int = 0):
-    """자동 컨텍스트 유지보수 (N턴마다 실행)"""
+def auto_maintain_context(store, turn: int):
+    """자동 컨텍스트 유지 (단순 버전)"""
+    try:
+        # turn 주기적으로 summary/facts 업데이트 트리거 가능
+        # 현재는 더미 구현
+        if turn % 10 == 0:
+            # 필요시 요약 롤업 등 자동 유지 훅
+            pass
+    except Exception as e:
+        print(f"[ContextBuilder] 자동 유지보수 실패: {e}")
+
+def auto_maintain_context_legacy(mem: MemoryStore, session_turn_count: int = 0):
+    """자동 컨텍스트 유지보수 (N턴마다 실행) - 기존 형식"""
     try:
         # 5턴마다 프로필 스냅샷 갱신
         if session_turn_count % 5 == 0:

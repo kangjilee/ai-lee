@@ -1,31 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(nvidia-smi:*)",
-      "Bash(unzip:*)",
-      "Bash(python test_conversation_summary.py:*)",
-      "Bash(python test:*)",
       "Bash(python:*)",
-      "Bash(del cleanup_test_files.py)",
-      "Bash(find:*)",
-      "Bash(gh:*)",
-      "Bash(bash:*)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\extensions/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Bash(git:*)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Write(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Edit(/C:\\Users\\lee\\Desktop\\ai-lee/**)"
     ],
     "deny": [],
     "ask": []

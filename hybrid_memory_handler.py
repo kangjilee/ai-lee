@@ -7,8 +7,10 @@
 import os
 import re
 import json
+import time
 from typing import Dict, Any, List, Optional, Tuple
 from memory.memory_store import MemoryStore
+from memory.normalize import normalize_value, can_auto_save_relaxed
 from llm_analysis_bridge import analyze_conversation_llm, summarize_transcript
 
 # 설정
@@ -24,29 +26,6 @@ ALLOWED_KEYS = {
 
 # 메모리 저장소 인스턴스 (전역)
 _memory_store = None
-
-# 값 정규화 사전 (확장 가능)
-CANON = {
-    "헬다이버2": "Helldivers 2", 
-    "헬다이버스 2": "Helldivers 2",
-    "Helldiver 2": "Helldivers 2", 
-    "helldivers2": "Helldivers 2",
-    "헬다이버 2": "Helldivers 2"
-}
-
-def normalize_value(key: str, value: str) -> str:
-    """값 정규화 (게임명, 취미 등 표준화)"""
-    if not value:
-        return value
-    
-    # 기본 정리: 앞뒤 공백 제거, 연속 공백 정리
-    normalized = ' '.join(str(value).strip().split())
-    
-    # 게임/취미 정규화 (확장된 매핑)
-    if "hobby" in key or "game" in key or key == "user.hobby":
-        return CANON.get(normalized, normalized)
-    
-    return normalized
 
 # 기본 Low 민감도 키 (자동 저장 허용)
 DEFAULT_LOW_KEYS = {
@@ -118,7 +97,7 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
                 continue
             
             # 값 정규화 적용 (verified_save 호출 전 항상 적용)
-            value = normalize_value(key, value)
+            value = normalize_value(value)
             
             # 민감도 완화 정책: 기본 low 키는 high로 과도하게 설정된 경우 low로 다운그레이드
             if key in DEFAULT_LOW_KEYS and sensitivity == "high":
@@ -126,7 +105,7 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
                 mem.log_event("sensitivity_downgrade", f"key={key} high->low")
             
             # 저장 결정 로직 (완화된 정책)
-            can_auto_save = _can_auto_save_relaxed(confidence, sensitivity, consent, key)
+            can_auto_save = can_auto_save_relaxed(confidence, sensitivity, consent, key)
             
             if can_auto_save:
                 # 자동 저장 (verified_save만 사용)
@@ -164,22 +143,28 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
                 if value is not None:
                     recalled.append((key, value))
         
-        # 4. 삭제 처리 (모든 키에 대해 verified_delete 호출, evidence 누적)
+        # 4. 삭제 처리 강화 (evidence 누적/병합 + 이벤트 기록)
         delete_evidence = []
         for key in deletes:
             if key in ALLOWED_KEYS:
                 result = mem.verified_delete(key)
                 if result["ok"]:
                     deleted.append((key, result["key_existed"], result["path"]))
-                    delete_evidence.append(f"[DELETE] deleted: {key}")
+                    delete_evidence.append(f"[DELETE] kv: {key} (existed={result['key_existed']})")
                     mem.log_event("auto_delete", f"CALL_VERIFIED_DELETE key={key} existed={result['key_existed']}")
+                    
+                    # events에도 delete 이벤트 기록 (강화된 파이프라인)
+                    mem.append_event({
+                        "role": "delete",
+                        "key": key,
+                        "ts": time.time(),
+                        "text": f"delete {key}",
+                        "existed": result["key_existed"],
+                        "evidence_path": result["path"]
+                    })
                 else:
-                    delete_evidence.append(f"[DELETE] failed: {key}")
-                    mem.log_event("failure", f"MEMORY_DELETE_FAIL key={key}")
-                
-                # evidence에 kv 파일 경로 추가
-                delete_evidence.append(f"- kv: {result.get('path', str(mem.kv_file_path()))}")
-                delete_evidence.append(f"- events: {str(mem.events_file_path())}")
+                    delete_evidence.append(f"[DELETE] failed: {key} (reason: {result.get('error', 'unknown')})")
+                    mem.log_event("failure", f"MEMORY_DELETE_FAIL key={key} error={result.get('error', 'unknown')}")
         
         # 5. 요약 처리
         if "summarize" in intents:
@@ -223,12 +208,18 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
                 response_parts.append(f"- {key} → {value}")
             needs_chat = True  # 조회 후 대화 이어가기
         
-        # 삭제 결과
+        # 삭제 결과 (증거 통합)
         if deleted:
             response_parts.append("### [DELETE] 삭제 완료 (검증됨)")
             for key, existed, path in deleted:
                 status = "삭제됨" if existed else "이미 없었음"
                 response_parts.append(f"- {key} ← {status}")
+            
+            # 삭제 증거 블록 추가 (delete_evidence 병합)
+            if delete_evidence:
+                response_parts.append("\n[DELETE_EVIDENCE]")
+                for evidence in delete_evidence:
+                    response_parts.append(f"- {evidence}")
         
         # 요약 결과
         if summary_path:

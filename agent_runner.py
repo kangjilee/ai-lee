@@ -482,21 +482,38 @@ def smart_memory_handler(s: str):
             # 이전 대화 맥락 구성
             previous_context = _build_previous_context()
             
-            result = hybrid_memory_handler(s, previous_context, global_memory, SETTINGS)
+            # 컨텍스트 주입 및 자동 유지
+            from context_builder import build_previous_context, auto_maintain_context
+            prev_ctx = build_previous_context(global_memory, token_limit=600)
+            result = hybrid_memory_handler(s, prev_ctx, global_memory, SETTINGS)
+            auto_maintain_context(global_memory, getattr(SETTINGS, 'session_turn_count', 0))
+            
             if result:
                 # 구조화된 응답 처리 및 정규화
                 if isinstance(result, dict):
-                    # 빈 응답 방지: say가 비면 기본값 채우기
+                    # 빈 응답 가드: say가 비면 인텐트별 기본값 채우기
                     if not result.get("say"):
+                        intent = result.get("intent", "")
+                        chat_hint = result.get("chat_sys_hint", "")
+                        
+                        default_messages = {
+                            "save": "저장 완료했어요. (근거: memory/kv.json)",
+                            "delete": "삭제 완료했어요. (근거: memory/kv.json)",
+                            "summarize": "요약을 갱신했어요.",
+                            "note": "메모를 남겼어요.",
+                        }
+                        
                         # 인텐트 추론 시도
-                        if "저장" in (result.get("chat_sys_hint", "") or ""):
-                            result["say"] = "저장 완료했어요. (근거: memory/unified_kv.json)"
-                        elif "삭제" in (result.get("chat_sys_hint", "") or ""):
-                            result["say"] = "삭제 완료했어요. (근거: memory/unified_kv.json)"
+                        if "저장" in chat_hint:
+                            result["say"] = default_messages["save"]
+                        elif "삭제" in chat_hint:
+                            result["say"] = default_messages["delete"]
                         elif result.get("recalled"):
                             result["say"] = "기억을 불러왔어요."
+                        elif intent in default_messages:
+                            result["say"] = default_messages[intent]
                         else:
-                            result["say"] = "처리 완료했어요."
+                            result["say"] = "요청을 처리했어요."
                     
                     # 정규화된 결과 추출
                     say = result.get("say", "")
@@ -509,8 +526,11 @@ def smart_memory_handler(s: str):
                     if say:
                         print_to_user(say, evidence)
                     
-                    # 대화 계속 필요하면 빈 say로 chat 모드로 전환
+                    # needs_chat 가드 (대화 이어짐 보장)
                     if needs_chat:
+                        followup = result.get("followup") or "다음에 무엇을 할까요? (예: 저장/삭제/요약)"
+                        result["say"] = f"{result.get('say', '')} {followup}".strip()
+                        
                         # RECALL 결과가 있으면 주입 준비
                         recalled = result.get("recalled", [])
                         if recalled:
