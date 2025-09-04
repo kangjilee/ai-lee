@@ -37,6 +37,39 @@ def _get_default_say(intent_type: str) -> str:
     }
     return defaults.get(intent_type, "처리 완료했어요.")
 
+def _merge_evidence(result: dict) -> dict:
+    """Evidence 중복 제거 및 병합"""
+    parts = []
+    if result.get("evidence"):
+        parts.append(result["evidence"])
+    if result.get("delete_evidence"):
+        if isinstance(result["delete_evidence"], list):
+            parts.extend(result["delete_evidence"])
+        else:
+            parts.append(result["delete_evidence"])
+    
+    # 경로 표준화 (백슬래시 → 슬래시)
+    merged = "\n".join(str(p) for p in parts if p).strip()
+    if merged:
+        result["evidence"] = merged.replace("\\", "/")
+    
+    # 중복 키 제거
+    result.pop("delete_evidence", None)
+    return result
+
+def _ensure_say(result: dict) -> dict:
+    """빈 응답 방지 가드"""
+    if not result.get("say"):
+        intent = (result.get("intent", "") or "").lower()
+        defaults = {
+            "save": "저장 완료했어요. (근거: memory/kv.json)",
+            "delete": "삭제 완료했어요. (근거: memory/kv.json)",
+            "summarize": "요약을 갱신했어요.",
+            "note": "메모를 남겼어요."
+        }
+        result["say"] = defaults.get(intent, "요청을 처리했어요.")
+    return result
+
 import time
 import hashlib
 import glob
@@ -498,29 +531,11 @@ def smart_memory_handler(s: str):
             if result:
                 # 구조화된 응답 처리 및 정규화
                 if isinstance(result, dict):
-                    # 빈 응답 가드: say가 비면 인텐트별 기본값 채우기
-                    if not result.get("say"):
-                        intent = result.get("intent", "")
-                        chat_hint = result.get("chat_sys_hint", "")
-                        
-                        default_messages = {
-                            "save": "저장 완료했어요. (근거: memory/kv.json)",
-                            "delete": "삭제 완료했어요. (근거: memory/kv.json)",
-                            "summarize": "요약을 갱신했어요.",
-                            "note": "메모를 남겼어요.",
-                        }
-                        
-                        # 인텐트 추론 시도
-                        if "저장" in chat_hint:
-                            result["say"] = default_messages["save"]
-                        elif "삭제" in chat_hint:
-                            result["say"] = default_messages["delete"]
-                        elif result.get("recalled"):
-                            result["say"] = "기억을 불러왔어요."
-                        elif intent in default_messages:
-                            result["say"] = default_messages[intent]
-                        else:
-                            result["say"] = "요청을 처리했어요."
+                    # Evidence 병합 및 경로 표준화
+                    result = _merge_evidence(result)
+                    
+                    # 빈 응답 가드 (출력 전에 적용)
+                    result = _ensure_say(result)
                     
                     # 정규화된 결과 추출
                     say = result.get("say", "")
@@ -533,10 +548,12 @@ def smart_memory_handler(s: str):
                     if say:
                         print_to_user(say, evidence)
                     
-                    # needs_chat 가드 (대화 이어짐 보장)
+                    # needs_chat 가드 (대화 이어짐 보장) 
                     if needs_chat:
                         followup = result.get("followup") or "다음에 무엇을 할까요? (예: 저장/삭제/요약)"
-                        result["say"] = f"{result.get('say', '')} {followup}".strip()
+                        # say에 followup 추가 (출력 전에)
+                        enhanced_say = f"{say} {followup}".strip()
+                        result["say"] = enhanced_say
                         
                         # RECALL 결과가 있으면 주입 준비
                         recalled = result.get("recalled", [])

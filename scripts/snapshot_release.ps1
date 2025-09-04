@@ -11,7 +11,8 @@ tar.exe -czf $tgz --exclude=.git --exclude=.venv --exclude=node_modules --exclud
 gh auth status | Out-Null
 
 # 로그인 사용자
-$USER = (gh api user -q ".login")
+$USER = (gh api user -q ".login").Trim()
+if (-not $USER) { throw "Cannot get GitHub username" }
 $REPO = "$USER/ai-lee-snapshots"
 
 # 리포 없으면 생성(비공개)

@@ -16,7 +16,10 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 
 # 로그인 사용자 추출
-USER="$(gh api user -q .login || echo "")"
+USER="$(gh api user -q .login | tr -d '\r\n' || echo "")"
+if [ -z "$USER" ]; then
+  echo "[ERROR] Cannot get GitHub username"; exit 1
+fi
 REPO="${USER}/ai-lee-snapshots"
 
 # 스냅샷 전용 리포가 없으면 생성(비공개)

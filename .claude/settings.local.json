@@ -18,7 +18,19 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)",
+      "Bash(chmod:*)",
+      "Bash(gh api:*)",
+      "Bash(gh repo create:*)"
     ],
     "deny": [],
     "ask": []

@@ -213,6 +213,20 @@ class EnhancedMemorySystem:
                 
                 match = match.strip()
                 if len(match) >= 2:
+                    # 관계/이름 충돌 검사 (user.son.name == user.name)
+                    if key_template.endswith(".name") and key_template.startswith("user.son"):
+                        parent_name = self.recall("user.name")
+                        if parent_name and match.strip() == parent_name.strip():
+                            extracted.append({
+                                "key": key_template,
+                                "value": match,
+                                "confidence": confidence,
+                                "sensitivity": "medium",
+                                "auto_saved": False,
+                                "reason": "관계-이름 충돌"
+                            })
+                            continue
+                    
                     # 민감도 확인
                     sensitivity = get_sensitivity(key_template, match)
                     
