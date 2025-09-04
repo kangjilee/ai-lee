@@ -1,0 +1,15 @@
+{
+  "profile": {},
+  "preferences": {
+    "user/협동 슈터": 0.4700508482043193,
+    "user.son/코딩": 0.21742994775023705
+  },
+  "routines": {},
+  "facts_top": [
+    "user.preference = 독서예요 (신뢰도:1.1)",
+    "system.note = 삭제될값 (신뢰도:1.1)",
+    "system.delete = 삭제될값 (신뢰도:1.2)",
+    "user.son.profile = 김민수 (신뢰도:1.1)"
+  ],
+  "summary": ""
+}

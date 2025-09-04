@@ -98,11 +98,15 @@ def print_to_user(say, evidence=None):
     
     if evidence:
         safe_print("\n[EVIDENCE]")
-        for key, path in evidence.items():
-            if os.path.exists(path):
-                safe_print(f"- {key}: {path} [OK]")
-            else:
-                safe_print(f"- {key}: {path} [MISSING]")
+        # dict 타입(evidence 경로)과 str 타입(로그 텍스트) 모두 지원
+        if isinstance(evidence, dict):
+            for key, path in evidence.items():
+                if os.path.exists(path):
+                    safe_print(f"- {key}: {path} [OK]")
+                else:
+                    safe_print(f"- {key}: {path} [MISSING]")
+        else:
+            safe_print(str(evidence).strip())
     
     safe_print("")  # 빈 줄 추가
 import random

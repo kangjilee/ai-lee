@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-MEM_ROOT = Path(os.getenv("MEM_ROOT", "./memory")).resolve()
+# Use the same env var that MemoryStore respects
+MEM_ROOT = Path(os.getenv("AI_LEE_MEMORY_ROOT", "./memory")).resolve()
 MEM_ROOT.mkdir(parents=True, exist_ok=True)
 
 def p(*parts) -> str:

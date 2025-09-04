@@ -37,7 +37,17 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\temp_repo\\code_20250904-154759/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\temp_repo\\code_20250904-154759\\.git/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\temp_repo\\code_20250904-154858\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\config/**)"
     ],
     "deny": [],
     "ask": []

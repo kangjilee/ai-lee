@@ -326,13 +326,12 @@ class MemoryStore:
     def get_recent_events(self, limit: int = 10) -> list:
         """최근 이벤트 조회"""
         try:
-            events = []
-            if os.path.exists(EV_PATH):
-                with open(EV_PATH, "r", encoding="utf-8") as f:
-                    lines = f.readlines()
-                    for line in lines[-limit:]:
-                        if line.strip():
-                            events.append(json.loads(line))
+            path = str(self.events_path)  # SSOT
+            if not os.path.exists(path):
+                return []
+            with open(path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            events = [json.loads(l) for l in lines[-limit:] if l.strip()]
             return events
         except Exception as e:
             print(f"[MemoryStore] 이벤트 조회 오류: {e}")

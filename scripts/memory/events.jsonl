@@ -1,0 +1,13 @@
+{"ts": "2025-09-04T07:14:09Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756970049.1354585, "entity": "user", "kind": "preference", "value": "독서예요", "norm": "독서예요", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=독서예요", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T07:14:09Z", "role": "memory", "text": "CALL_REMEMBER key=user.hobby value=Helldivers 2"}
+{"ts": 1756970049.167674, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T07:14:09Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=코딩"}
+{"ts": 1756970049.1908035, "entity": "user.son", "kind": "preference", "value": "코딩", "norm": "코딩", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=코딩", "meta": {"sensitivity": "low", "category": "코딩", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T07:14:09Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.key ok=True"}
+{"ts": 1756970049.2292683, "entity": "system", "kind": "note", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 0.95, "text": "시스템 저장: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": 1756970049.246441, "entity": "system", "kind": "delete", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 1.0, "text": "삭제: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T07:14:09Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756970049.286987, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T07:14:09Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": 1756970049.3242233, "entity": "user.son", "kind": "profile", "value": "김민수", "norm": "김민수", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.name=김민수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
