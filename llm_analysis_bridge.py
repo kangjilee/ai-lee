@@ -133,19 +133,27 @@ def _extract_and_parse_json(response: str) -> Dict[str, Any]:
         raise ValueError(f"JSON 파싱 실패: {e}")
 
 def _validate_analysis(analysis: Dict[str, Any]) -> Dict[str, Any]:
-    """분석 결과 검증 및 보안 필터링"""
+    """분석 결과 검증 및 보안 필터링 (delete_keys 절대 drop 방지)"""
     
-    # 기본 구조 보장
-    validated = {
-        "intents": analysis.get("intents", []),
-        "facts": [],
-        "recall_keys": analysis.get("recall_keys", []),
-        "delete_keys": analysis.get("delete_keys", []),
-        "notes": analysis.get("notes", "")
-    }
+    # 허용된 필드 화이트리스트 (delete_keys 포함)
+    ALLOWED = {"intents", "facts", "delete_keys", "sensitivity", "confidence", "notes", "recall_keys"}
+    
+    # 기본 구조 보장 - delete_keys 절대 누락 방지
+    validated = {}
+    for k, v in analysis.items():
+        if k in ALLOWED:
+            validated[k] = v
+    
+    # 필수 필드 기본값 설정
+    validated.setdefault("intents", [])
+    validated.setdefault("facts", [])
+    validated.setdefault("recall_keys", [])
+    validated.setdefault("delete_keys", [])  # 절대 drop 되지 않도록 보장
+    validated.setdefault("notes", "")
     
     # facts 검증
-    for fact in analysis.get("facts", []):
+    validated_facts = []
+    for fact in validated.get("facts", []):
         if not isinstance(fact, dict):
             continue
             
@@ -170,13 +178,15 @@ def _validate_analysis(analysis: Dict[str, Any]) -> Dict[str, Any]:
             if validated_fact["sensitivity"] not in ["low", "high"]:
                 validated_fact["sensitivity"] = "low"
                 
-            validated["facts"].append(validated_fact)
+            validated_facts.append(validated_fact)
     
-    # recall_keys 필터링
-    validated["recall_keys"] = [k for k in validated["recall_keys"] if k in ALLOWED_KEYS]
+    validated["facts"] = validated_facts
     
-    # delete_keys 필터링
-    validated["delete_keys"] = [k for k in validated["delete_keys"] if k in ALLOWED_KEYS]
+    # recall_keys 필터링 (허용된 키만)
+    validated["recall_keys"] = [k for k in validated.get("recall_keys", []) if k in ALLOWED_KEYS]
+    
+    # delete_keys 필터링 (허용된 키만, 절대 drop 안함)
+    validated["delete_keys"] = [k for k in validated.get("delete_keys", []) if k in ALLOWED_KEYS]
     
     return validated
 

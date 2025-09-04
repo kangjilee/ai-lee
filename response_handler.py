@@ -4,15 +4,19 @@
 도구 비활성화 시 환각 방지 템플릿 구현
 """
 
+import os
 from truth_mode import TruthMode
 from typing import Dict, Any, List, Optional
+from context_builder import build_previous_context
+from memory.memory_store import MemoryStore
 
 class ResponseHandler:
     """진실 모드 응답 처리 핸들러"""
     
-    def __init__(self):
+    def __init__(self, memory_store: MemoryStore = None):
         self.truth = TruthMode()
         self.response_history = []
+        self.memory_store = memory_store
     
     def handle_query(self, query: str, tools_enabled: bool = True, 
                     tool_results: Optional[List[Dict[str, Any]]] = None) -> str:
@@ -66,6 +70,38 @@ class ResponseHandler:
         evidence_block = self.truth.format_evidence_block(tool_results)
         
         return main_response + evidence_block
+    
+    def build_conversation_context(self, query: str) -> str:
+        """대화 컨텍스트 구성 (메모리 기반)"""
+        if not self.memory_store:
+            return ""
+        
+        try:
+            # 컨텍스트 빌더를 사용한 이전 맥락 구성
+            context = build_previous_context(self.memory_store, token_limit=600)
+            
+            if context:
+                return f"[이전 맥락]\n{context}\n\n[현재 질문]\n{query}"
+            else:
+                return query
+                
+        except Exception as e:
+            print(f"[ResponseHandler] 컨텍스트 구성 실패: {e}")
+            return query
+
+def make_evidence_block(paths: Dict[str, str]) -> str:
+    """EVIDENCE 블록 생성 헬퍼"""
+    if not paths:
+        return ""
+    
+    lines = ["[EVIDENCE]"]
+    for key, path in paths.items():
+        if path and os.path.exists(path):
+            lines.append(f"- {key}: {path}")
+        elif path:
+            lines.append(f"- {key}: {path} [MISSING]")
+    
+    return "\n".join(lines) if len(lines) > 1 else ""
     
     def validate_last_response(self, expected_tools_enabled: bool = True) -> Dict[str, Any]:
         """마지막 응답 검증"""

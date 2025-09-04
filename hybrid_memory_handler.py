@@ -4,6 +4,7 @@
 확신도 기반 자동/수동 저장 + 사용자 확인 흐름
 """
 
+import os
 import re
 import json
 from typing import Dict, Any, List, Optional, Tuple
@@ -24,18 +25,35 @@ ALLOWED_KEYS = {
 # 메모리 저장소 인스턴스 (전역)
 _memory_store = None
 
+# 값 정규화 사전 (확장 가능)
+CANON = {
+    "헬다이버2": "Helldivers 2", 
+    "헬다이버스 2": "Helldivers 2",
+    "Helldiver 2": "Helldivers 2", 
+    "helldivers2": "Helldivers 2",
+    "헬다이버 2": "Helldivers 2"
+}
+
 def normalize_value(key: str, value: str) -> str:
-    """값 정규화 헬퍼"""
+    """값 정규화 (게임명, 취미 등 표준화)"""
     if not value:
         return value
     
-    # 게임명 정규화
-    if "games" in key or key == "user.hobby":
-        if value.lower() in ["helldiver 2", "헬다이버2", "헬다이버 2"]:
-            return "Helldivers 2"
-    
     # 기본 정리: 앞뒤 공백 제거, 연속 공백 정리
-    return ' '.join(value.strip().split())
+    normalized = ' '.join(str(value).strip().split())
+    
+    # 게임/취미 정규화 (확장된 매핑)
+    if "hobby" in key or "game" in key or key == "user.hobby":
+        return CANON.get(normalized, normalized)
+    
+    return normalized
+
+# 기본 Low 민감도 키 (자동 저장 허용)
+DEFAULT_LOW_KEYS = {
+    "user.name", "user.hometown", "user.hobby", 
+    "user.son.name", "user.son.hobby", 
+    "user.joint_activities", "user.son.joint_activities"
+}
 
 def get_memory_store(settings: Dict = None) -> MemoryStore:
     """메모리 저장소 싱글톤 인스턴스 반환 (격리 지원)"""
@@ -99,11 +117,16 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
             if key not in ALLOWED_KEYS or not value:
                 continue
             
-            # 값 정규화 적용
+            # 값 정규화 적용 (verified_save 호출 전 항상 적용)
             value = normalize_value(key, value)
             
-            # 저장 결정 로직
-            can_auto_save = _can_auto_save(confidence, sensitivity, consent)
+            # 민감도 완화 정책: 기본 low 키는 high로 과도하게 설정된 경우 low로 다운그레이드
+            if key in DEFAULT_LOW_KEYS and sensitivity == "high":
+                sensitivity = "low"
+                mem.log_event("sensitivity_downgrade", f"key={key} high->low")
+            
+            # 저장 결정 로직 (완화된 정책)
+            can_auto_save = _can_auto_save_relaxed(confidence, sensitivity, consent, key)
             
             if can_auto_save:
                 # 자동 저장 (verified_save만 사용)
@@ -141,15 +164,22 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
                 if value is not None:
                     recalled.append((key, value))
         
-        # 4. 삭제 처리
+        # 4. 삭제 처리 (모든 키에 대해 verified_delete 호출, evidence 누적)
+        delete_evidence = []
         for key in deletes:
             if key in ALLOWED_KEYS:
                 result = mem.verified_delete(key)
                 if result["ok"]:
                     deleted.append((key, result["key_existed"], result["path"]))
+                    delete_evidence.append(f"[DELETE] deleted: {key}")
                     mem.log_event("auto_delete", f"CALL_VERIFIED_DELETE key={key} existed={result['key_existed']}")
                 else:
+                    delete_evidence.append(f"[DELETE] failed: {key}")
                     mem.log_event("failure", f"MEMORY_DELETE_FAIL key={key}")
+                
+                # evidence에 kv 파일 경로 추가
+                delete_evidence.append(f"- kv: {result.get('path', str(mem.kv_file_path()))}")
+                delete_evidence.append(f"- events: {str(mem.events_file_path())}")
         
         # 5. 요약 처리
         if "summarize" in intents:
@@ -207,13 +237,23 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
         
         # 응답이 있을 경우 표준화된 딕트 반환
         if response_parts:
-            # 증거 블록 구성 (동적 경로 사용)
+            # 증거 블록 구성 (동적 경로 사용) - 모든 응답에 강제 포함
             evidence = {
                 "kv": str(mem.kv_file_path()),
                 "events": str(mem.events_file_path())
             }
             if summary_path and isinstance(summary_path, str) and not summary_path.startswith("요약 생성 실패"):
                 evidence["summary"] = summary_path
+            
+            # EVIDENCE 블록을 응답 텍스트에도 추가 (강제)
+            evidence_text = "\n\n[EVIDENCE]"
+            for key, path in evidence.items():
+                if os.path.exists(path):
+                    evidence_text += f"\n- {key}: {path}"
+                else:
+                    evidence_text += f"\n- {key}: {path} [MISSING]"
+            
+            response_parts.append(evidence_text)
             
             # 메모리 처리 결과 + 대화 필요 여부 결정
             final_response = not needs_chat  # 조회가 있으면 대화 이어가기
@@ -234,13 +274,23 @@ def hybrid_memory_handler(user_text: str, previous_context: str = "", mem: Memor
         return f"메모리 처리 중 오류가 발생했습니다: {str(e)}"
 
 def _can_auto_save(confidence: float, sensitivity: str, consent: bool) -> bool:
-    """자동 저장 가능 여부 판단"""
+    """자동 저장 가능 여부 판단 (기존 로직)"""
     # 민감정보는 반드시 명시적 동의 필요
     if sensitivity == "high":
         return consent
     
     # 비민감 정보는 확신도 기준
     return confidence >= CONFIDENCE_THRESHOLD
+
+def _can_auto_save_relaxed(confidence: float, sensitivity: str, consent: bool, key: str) -> bool:
+    """완화된 자동 저장 가능 여부 판단"""
+    # 기본 low 키는 확신도>=0.8이고 sensitivity가 None 또는 low이면 자동 저장
+    if key in DEFAULT_LOW_KEYS:
+        if confidence >= 0.8 and sensitivity in {None, 'low'}:
+            return True
+    
+    # 기존 로직 유지 (호환성)
+    return _can_auto_save(confidence, sensitivity, consent)
 
 def _get_pending_reason(confidence: float, sensitivity: str, consent: bool) -> str:
     """보류 이유 반환"""

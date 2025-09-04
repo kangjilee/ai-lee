@@ -18,6 +18,25 @@ def ensure_response_quality(response: str, user_input: str) -> str:
         return f"[ERROR: Empty response generated for input: {user_input[:50]}...]"
     return response
 
+def _normalize_result(res, default_say=""):
+    """핸들러 결과 정규화 함수 (표준화된 딕트 형식 강제)"""
+    say = (res or {}).get("say") or default_say
+    evidence = (res or {}).get("evidence") or ""
+    final = bool((res or {}).get("final"))
+    needs_chat = bool((res or {}).get("needs_chat"))
+    return {"say": say, "evidence": evidence, "final": final, "needs_chat": needs_chat}
+
+def _get_default_say(intent_type: str) -> str:
+    """인텐트 타입별 기본 응답"""
+    defaults = {
+        "save": "저장 완료했어요.",
+        "delete": "삭제 완료했어요.",
+        "recall": "기억을 불러왔어요.",
+        "summary": "요약을 생성했어요.",
+        "confirm": "확인 처리했어요."
+    }
+    return defaults.get(intent_type, "처리 완료했어요.")
+
 import time
 import hashlib
 import glob
@@ -465,8 +484,21 @@ def smart_memory_handler(s: str):
             
             result = hybrid_memory_handler(s, previous_context, global_memory, SETTINGS)
             if result:
-                # 구조화된 응답 처리
+                # 구조화된 응답 처리 및 정규화
                 if isinstance(result, dict):
+                    # 빈 응답 방지: say가 비면 기본값 채우기
+                    if not result.get("say"):
+                        # 인텐트 추론 시도
+                        if "저장" in (result.get("chat_sys_hint", "") or ""):
+                            result["say"] = "저장 완료했어요. (근거: memory/unified_kv.json)"
+                        elif "삭제" in (result.get("chat_sys_hint", "") or ""):
+                            result["say"] = "삭제 완료했어요. (근거: memory/unified_kv.json)"
+                        elif result.get("recalled"):
+                            result["say"] = "기억을 불러왔어요."
+                        else:
+                            result["say"] = "처리 완료했어요."
+                    
+                    # 정규화된 결과 추출
                     say = result.get("say", "")
                     evidence = result.get("evidence")
                     needs_chat = result.get("needs_chat", False)

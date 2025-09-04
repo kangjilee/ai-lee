@@ -79,6 +79,27 @@ class TruthMode:
         """
         return self.no_tools_template.format(query=query)
     
+    def truth_mode_guard(self, query: str, tools_allowed: bool = False) -> str:
+        """
+        Truth 모드 가드 - 도구/FS 비허용일 때 추측 금지
+        
+        Args:
+            query: 사용자 질문
+            tools_allowed: 도구 사용 허용 여부
+            
+        Returns:
+            str: Truth 모드 응답
+        """
+        if self.needs_fs(query) and not tools_allowed:
+            return """도구 없이 확인은 불가합니다. (Truth Mode)
+
+이 질문은 파일시스템 접근이 필요하지만 현재 도구 사용이 비활성화되어 있습니다.
+추측이나 가정으로 답변하는 대신, 정확한 확인을 위해 도구 사용이 필요합니다.
+
+도구 사용을 허용하시겠습니까? (y/n)"""
+        
+        return ""  # Truth 모드 가드 불필요
+    
     def format_evidence_block(self, tool_results: List[Dict[str, Any]]) -> str:
         """
         도구 결과를 근거 블록으로 포맷팅
