@@ -102,46 +102,75 @@ try {
 
 Write-Host "[INFO] GitHub CLI authenticated, creating private gist..." -ForegroundColor Green
 
-# Gist 생성 (비공개) - stdin으로 파이프, 실패시 gh api 폴백
+# Gist 생성 (비공개) - 3단계 폴백 순서
 $gistUrl = ""
 if ($patchSize -gt 0 -and $maskedSize -gt 0) {
+    $content = Get-Content -Raw $patchFile
+    $fname = "ai-lee_$ts.patch"
+    
+    # 1) gh gist create (비공개, -p 사용 안함)
+    Write-Host "[INFO] Trying gh gist create..." -ForegroundColor Cyan
     try {
-        # 패치 파일 내용을 stdin으로 파이프해서 Gist 생성
-        $content = Get-Content -Raw $patchFile
-        $gistUrl = $content | gh gist create -d "AI-LEE patch $ts" -f ("ai-lee_$ts.patch") 2>$null
-        
-        if ($LASTEXITCODE -eq 0 -and $gistUrl) {
-            Write-Host "[SUCCESS] Gist created successfully with gh gist create" -ForegroundColor Green
+        $gist = gh gist create $patchFile -d "AI-LEE patch $ts" --filename $fname 2>&1
+        if ($LASTEXITCODE -eq 0 -and $gist -and $gist -notlike "*error*" -and $gist -notlike "*failed*") {
+            $gistUrl = $gist.Trim()
+            Write-Host "Gist: $gistUrl" -ForegroundColor Green
+            $gistUrl | Out-File -FilePath "exports/last_gist_url.txt" -Encoding UTF8
         } else {
-            throw "gh gist create failed"
+            throw "gh gist create failed: $gist"
         }
     } catch {
-        Write-Host "[WARN] gh gist create failed (exit=$LASTEXITCODE), trying gh api fallback..." -ForegroundColor Yellow
+        Write-Host "[WARN] gh gist create failed, trying gh api fallback..." -ForegroundColor Yellow
         
-        # gh api POST /gists 로 폴백 (비공개)
+        # 2) gh api POST /gists 폴백
         try {
-            $filename = "ai-lee_$ts.patch"
-            $jsonPayload = @{
+            $body = @{
                 description = "AI-LEE patch $ts"
                 public = $false
                 files = @{
-                    $filename = @{
+                    $fname = @{
                         content = $content
                     }
                 }
-            } | ConvertTo-Json -Depth 3 -Compress
+            } | ConvertTo-Json -Depth 6
             
-            $gistResponse = $jsonPayload | gh api POST /gists --input - 2>$null | ConvertFrom-Json
-            if ($gistResponse -and $gistResponse.html_url) {
-                $gistUrl = $gistResponse.html_url
-                Write-Host "[SUCCESS] Gist created successfully with gh api fallback" -ForegroundColor Green
+            $resp = $body | gh api -X POST /gists --input - 2>$null | ConvertFrom-Json
+            if ($resp -and $resp.html_url) {
+                $gistUrl = $resp.html_url
+                Write-Host "Gist: $gistUrl" -ForegroundColor Green
+                $gistUrl | Out-File -FilePath "exports/last_gist_url.txt" -Encoding UTF8
             } else {
-                throw "gh api also failed"
+                throw "gh api failed"
             }
         } catch {
-            Write-Host "[ERROR] Both gh gist create and gh api failed. exit=$LASTEXITCODE" -ForegroundColor Red
-            Write-Host "Local: $patchFile" -ForegroundColor Yellow
-            $gistUrl = "file://$PWD/$patchFile"
+            Write-Host "[WARN] gh api failed, trying direct HTTP fallback..." -ForegroundColor Yellow
+            
+            # 3) 최종 폴백: Invoke-RestMethod (직접 HTTP)
+            try {
+                $token = gh auth token 2>$null
+                if (-not $token) {
+                    throw "Cannot get auth token"
+                }
+                
+                $hdrs = @{
+                    Authorization = "token $token"
+                    "User-Agent" = "ai-lee"
+                    Accept = "application/vnd.github+json"
+                }
+                
+                $resp = Invoke-RestMethod -Method Post -Uri "https://api.github.com/gists" -Headers $hdrs -Body $body -ContentType "application/json; charset=utf-8"
+                if ($resp -and $resp.html_url) {
+                    $gistUrl = $resp.html_url
+                    Write-Host "Gist: $gistUrl" -ForegroundColor Green
+                    $gistUrl | Out-File -FilePath "exports/last_gist_url.txt" -Encoding UTF8
+                } else {
+                    throw "Direct HTTP also failed"
+                }
+            } catch {
+                Write-Host "[ERROR] All upload methods failed" -ForegroundColor Red
+                Write-Host "Local: $patchFile" -ForegroundColor Yellow
+                $gistUrl = "file://$PWD/$patchFile"
+            }
         }
     }
 } else {
@@ -150,8 +179,7 @@ if ($patchSize -gt 0 -and $maskedSize -gt 0) {
     $gistUrl = "file://$PWD/$patchFile"
 }
 
-# URL 저장
-$gistUrl | Out-File -FilePath "exports/last_gist_url.txt" -Encoding UTF8
+# URL 저장 (이미 각 단계에서 저장되므로 중복 제거)
 
 # 콘솔 출력 (Git hook에서 보기 쉽도록)
 Write-Host ""
