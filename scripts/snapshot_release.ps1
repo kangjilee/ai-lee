@@ -5,7 +5,10 @@ $dir = "exports"
 $tgz = Join-Path $dir "ai-lee_snapshot_$ts.tgz"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-tar.exe -czf $tgz --exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pycache__ --exclude=exports .
+tar.exe -czf $tgz --exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pycache__ `
+    --exclude=exports --exclude=logs --exclude=vault --exclude=temp_repo `
+    --exclude=memory/summaries --exclude=memory/session_*.txt `
+    --exclude='*.sqlite' --exclude='*.db' --exclude='*.tgz' --exclude='*.zip' --exclude='*.bin' .
 
 # gh 로그인 체크
 gh auth status | Out-Null

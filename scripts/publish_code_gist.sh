@@ -3,8 +3,8 @@ set -euo pipefail
 TS="$(date +%Y%m%d-%H%M%S)"; ROOT="$(pwd)"; OUTDIR="exports"; mkdir -p "$OUTDIR"
 OUT="$OUTDIR/FULL_CODE_${TS}.txt"
 SAFE="${PUBLISH_GIST_FULL:-0}" # 0=safe, 1=full
-EXCL_DIR=( ".git" ); [ "$SAFE" = "0" ] && EXCL_DIR+=( ".venv" "node_modules" "__pycache__" "exports" "vault" "temp_repo" "logs" )
-EXCL_FILE=( ); [ "$SAFE" = "0" ] && EXCL_FILE+=( "*.sqlite" "*.db" "*.bin" "*.tgz" "*.zip" ".env" ".env.*" )
+EXCL_DIR=( ".git" ); [ "$SAFE" = "0" ] && EXCL_DIR+=( ".venv" "node_modules" "__pycache__" "exports" "vault" "temp_repo" "logs" "memory/summaries" )
+EXCL_FILE=( ); [ "$SAFE" = "0" ] && EXCL_FILE+=( "*.sqlite" "*.db" "*.bin" "*.tgz" "*.zip" ".env" ".env.*" "memory/session_*.txt" )
 INCL_EXT=( py md txt json yaml yml toml ini sh ps1 bat gitignore gitattributes )
 
 list() { find . -type f \( $(printf -- "-name '*.%s' -o " "${INCL_EXT[@]}") -false \) ; }

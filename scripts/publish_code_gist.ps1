@@ -8,8 +8,8 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $out = Join-Path $outDir "FULL_CODE_$ts.txt"
 
 # 제외 규칙
-$dirEx = @(".git",".venv","node_modules","__pycache__","exports","vault","temp_repo","logs")
-$fileEx = @("*.sqlite","*.db","*.bin","*.tgz","*.zip",".env",".env.*")
+$dirEx = @(".git",".venv","node_modules","__pycache__","exports","vault","temp_repo","logs","memory/summaries")
+$fileEx = @("*.sqlite","*.db","*.bin","*.tgz","*.zip",".env",".env.*","memory/session_*.txt")
 if ($Full) { 
     $dirEx = @(".git")
     $fileEx = @() 

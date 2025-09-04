@@ -47,7 +47,16 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\memory/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\config/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\config/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\scripts/**)"
     ],
     "deny": [],
     "ask": []

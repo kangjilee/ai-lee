@@ -1,0 +1,2 @@
+Hello from runner_min simulation!
+Test successful.

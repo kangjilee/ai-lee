@@ -1,0 +1,190 @@
+{"ts": "2025-09-02T15:11:32Z", "role": "memory", "text": "[FACT] user.name=테스트유저"}
+{"ts": "2025-09-02T15:26:06Z", "role": "memory", "text": "[FACT] user.son.name=이은우야"}
+{"ts": "2025-09-02T15:27:04Z", "role": "memory", "text": "[FACT] user.name=홍길동이"}
+{"ts": "2025-09-02T15:27:04Z", "role": "memory", "text": "[FACT] user.son.name=홍철이"}
+{"ts": "2025-09-02T15:27:12Z", "role": "memory", "text": "[FACT] user.name=이수진이"}
+{"ts": "2025-09-02T22:46:43Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T22:48:57Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T22:50:37Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T22:51:13Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T22:51:54Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T23:52:02Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-02T23:52:02Z", "role": "summary", "text": "[SUMMARY] 테스트_요약 -> memory\\summaries\\1756857122_테스트_요약.md"}
+{"ts": "2025-09-02T23:52:31Z", "role": "summary", "text": "[SUMMARY] 세션요약_test_final_0903_0852 -> memory\\summaries\\1756857151_세션요약_test_final_0903_0852.md"}
+{"ts": "2025-09-02T23:59:47Z", "role": "memory", "text": "[FACT] user.name=김철수"}
+{"ts": "2025-09-03T00:01:56Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0901 -> memory\\summaries\\1756857716_세션요약_manual_0903_0901.md"}
+{"ts": "2025-09-03T00:04:25Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0904 -> memory\\summaries\\1756857865_세션요약_manual_0903_0904.md"}
+{"ts": "2025-09-03T00:06:36Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0906 -> memory\\summaries\\1756857996_세션요약_manual_0903_0906.md"}
+{"ts": "2025-09-03T00:12:30Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0912 -> memory\\summaries\\1756858350_세션요약_manual_0903_0912.md"}
+{"ts": "2025-09-03T00:29:57Z", "role": "memory", "text": "[FACT] user.name=이강지"}
+{"ts": "2025-09-03T00:31:30Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0931 -> memory\\summaries\\1756859490_세션요약_manual_0903_0931.md"}
+{"ts": "2025-09-03T00:31:57Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0931 -> memory\\summaries\\1756859517_세션요약_manual_0903_0931.md"}
+{"ts": "2025-09-03T00:32:22Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_0932 -> memory\\summaries\\1756859542_세션요약_manual_0903_0932.md"}
+{"ts": "2025-09-03T11:25:25Z", "role": "memory", "text": "[FACT] user.son.name=이은우"}
+{"ts": "2025-09-03T11:25:25Z", "role": "auto_save", "text": "자동저장: user.son.name=이은우 (확신도=0.99)"}
+{"ts": "2025-09-03T11:26:17Z", "role": "memory", "text": "[FACT] user.hometown=완도"}
+{"ts": "2025-09-03T11:26:17Z", "role": "auto_save", "text": "자동저장: user.hometown=완도 (확신도=0.99)"}
+{"ts": "2025-09-03T11:41:59Z", "role": "memory", "text": "[FACT] user.hometown=완도"}
+{"ts": "2025-09-03T11:41:59Z", "role": "auto_save", "text": "자동저장: user.hometown=완도 (확신도=0.98)"}
+{"ts": "2025-09-03T11:45:17Z", "role": "memory", "text": "[FACT] user.son.hobby=코딩"}
+{"ts": "2025-09-03T11:45:17Z", "role": "auto_save", "text": "자동저장: user.son.hobby=코딩 (확신도=1.00)"}
+{"ts": "2025-09-03T11:48:33Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 1.0, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T11:50:25Z", "role": "memory", "text": "[FACT] user.son.hobby=코딩"}
+{"ts": "2025-09-03T11:50:25Z", "role": "auto_save", "text": "자동저장: user.son.hobby=코딩 (확신도=0.95)"}
+{"ts": "2025-09-03T12:07:50Z", "role": "pending", "text": "PENDING key=user.son.name value=이은우 conf=0.99 sens=high"}
+{"ts": "2025-09-03T12:07:50Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.son.name\", \"value\": \"이은우\", \"confidence\": 0.99, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:08:05Z", "role": "pending", "text": "PENDING key=user.name value=김철수 conf=0.95 sens=high"}
+{"ts": "2025-09-03T12:08:05Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"김철수\", \"confidence\": 0.95, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:08:47Z", "role": "summary", "text": "[SUMMARY] session_auto -> memory\\summaries\\1756901327_session_auto.md"}
+{"ts": "2025-09-03T12:08:47Z", "role": "summary", "text": "SUMMARY path=memory\\summaries\\1756901327_session_auto.md lines=37"}
+{"ts": "2025-09-03T12:08:47Z", "role": "memory", "text": "CALL_REMEMBER key=user.test value=테스트값"}
+{"ts": "2025-09-03T12:09:30Z", "role": "memory", "text": "CALL_REMEMBER key=user.name value=김철수"}
+{"ts": "2025-09-03T12:09:30Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.test\", \"value\": \"테스트값\", \"confidence\": 0.7}]}"}
+{"ts": "2025-09-03T12:09:30Z", "role": "memory", "text": "CALL_REMEMBER key=user.test value=테스트값"}
+{"ts": "2025-09-03T12:09:30Z", "role": "confirmed_save", "text": "CALL_VERIFIED_SAVE key=user.test value=테스트값 confirmed=true"}
+{"ts": "2025-09-03T12:09:54Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T12:13:20Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.95 sens=high"}
+{"ts": "2025-09-03T12:13:20Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.95, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:15:41Z", "role": "memory", "text": "CALL_REMEMBER key=user.name value=이강지"}
+{"ts": "2025-09-03T12:15:41Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.name value=이강지 conf=0.99"}
+{"ts": "2025-09-03T12:28:56Z", "role": "memory", "text": "CALL_REMEMBER key=user.name value=김철수"}
+{"ts": "2025-09-03T12:28:56Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.test\", \"value\": \"테스트값\", \"confidence\": 0.7}]}"}
+{"ts": "2025-09-03T12:28:56Z", "role": "memory", "text": "CALL_REMEMBER key=user.test value=테스트값"}
+{"ts": "2025-09-03T12:28:56Z", "role": "confirmed_save", "text": "CALL_VERIFIED_SAVE key=user.test value=테스트값 confirmed=true"}
+{"ts": "2025-09-03T12:29:55Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T12:29:55Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hometown value=완도 conf=0.90"}
+{"ts": "2025-09-03T12:30:16Z", "role": "pending", "text": "PENDING key=user.son.name value=이은우 conf=1.00 sens=high"}
+{"ts": "2025-09-03T12:30:16Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.son.name\", \"value\": \"이은우\", \"confidence\": 1.0, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:30:28Z", "role": "pending", "text": "PENDING key=user.name value=김철수 conf=0.99 sens=high"}
+{"ts": "2025-09-03T12:30:28Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"김철수\", \"confidence\": 0.99, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:35:03Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.99 sens=high"}
+{"ts": "2025-09-03T12:35:03Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.99, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:38:53Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.99 sens=high"}
+{"ts": "2025-09-03T12:38:53Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.99, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T12:40:22Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0903_2140 -> memory\\summaries\\1756903222_세션요약_manual_0903_2140.md"}
+{"ts": "2025-09-03T12:44:26Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.99 sens=high"}
+{"ts": "2025-09-03T12:44:26Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.99, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T13:01:22Z", "role": "memory", "text": "CALL_REMEMBER key=user.test value=삭제될값"}
+{"ts": "2025-09-03T13:01:22Z", "role": "memory", "text": "[DELETE] user.test"}
+{"ts": "2025-09-03T13:01:22Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.test existed=True ok=True"}
+{"ts": "2025-09-03T13:01:24Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T13:01:24Z", "role": "memory", "text": "[DELETE] user.hometown"}
+{"ts": "2025-09-03T13:01:24Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.hometown existed=True ok=True"}
+{"ts": "2025-09-03T13:01:43Z", "role": "memory", "text": "CALL_REMEMBER key=user.name value=김철수"}
+{"ts": "2025-09-03T13:01:43Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T13:06:01Z", "role": "pending", "text": "PENDING key=user.son.name value=이은우 conf=1.00 sens=high"}
+{"ts": "2025-09-03T13:06:01Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.son.name\", \"value\": \"이은우\", \"confidence\": 1.0, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T13:16:17Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T13:17:03Z", "role": "memory", "text": "CALL_REMEMBER key=user.hometown value=완도"}
+{"ts": "2025-09-03T13:17:32Z", "role": "memory", "text": "[DELETE] user.hometown"}
+{"ts": "2025-09-03T13:17:32Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.hometown existed=True ok=True"}
+{"ts": "2025-09-03T13:17:32Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.hometown existed=True"}
+{"ts": "2025-09-03T13:18:00Z", "role": "memory", "text": "CALL_REMEMBER key=user.test_delete value=삭제될테스트값"}
+{"ts": "2025-09-03T13:18:03Z", "role": "memory", "text": "[DELETE] user.test_delete"}
+{"ts": "2025-09-03T13:18:03Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.test_delete existed=True ok=True"}
+{"ts": "2025-09-03T13:20:19Z", "role": "memory", "text": "[DELETE] user.name"}
+{"ts": "2025-09-03T13:20:19Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True ok=True"}
+{"ts": "2025-09-03T13:20:19Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True"}
+{"ts": "2025-09-03T13:20:59Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.95 sens=high"}
+{"ts": "2025-09-03T13:20:59Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.95, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T13:22:23Z", "role": "pending", "text": "PENDING key=user.name value=이강지 conf=0.95 sens=high"}
+{"ts": "2025-09-03T13:22:23Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.name\", \"value\": \"이강지\", \"confidence\": 0.95, \"sensitivity\": \"high\", \"consent\": false, \"reason\": \"민감정보-동의필요\"}]}"}
+{"ts": "2025-09-03T13:23:08Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.name value=이강지"}
+{"ts": "2025-09-03T13:23:08Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.son.name value=이강지 conf=0.92"}
+{"ts": "2025-09-04T01:29:05Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-04T01:29:05Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hobby value=Helldivers 2 conf=0.98"}
+{"ts": "2025-09-04T01:29:33Z", "role": "sensitivity_downgrade", "text": "key=user.name high->low"}
+{"ts": "2025-09-04T01:29:33Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:29:33Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.name value=테스트맨이야 conf=0.99"}
+{"ts": "2025-09-04T01:29:43Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True ok=True"}
+{"ts": "2025-09-04T01:29:43Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True"}
+{"role": "delete", "key": "user.name", "ts": 1756949383.7585669, "text": "delete user.name", "existed": true, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T01:31:40Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=False"}
+{"role": "delete", "key": "user.name", "ts": 1756949500.0463736, "text": "delete user.name", "existed": false, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T01:32:40Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=False"}
+{"role": "delete", "key": "user.name", "ts": 1756949560.9366765, "text": "delete user.name", "existed": false, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T05:54:20Z", "role": "memory", "text": "CALL_REMEMBER key=user.name value=김철수"}
+{"ts": 1756965260.1903803, "entity": "user", "kind": "profile", "value": "김철수", "norm": "김철수", "source": "user", "conf": 0.9, "text": "사용자 입력: user.name=김철수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T05:54:20Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=Helldivers 2"}
+{"ts": 1756965260.2120614, "entity": "user.son", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T05:54:20Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.hobby ok=True"}
+{"ts": 1756965260.2500465, "entity": "user.son", "kind": "preference", "value": "이름은", "norm": "이름은", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.hobby=이름은", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T05:58:19Z", "role": "sensitivity_downgrade", "text": "key=user.son.name high->low"}
+{"ts": "2025-09-04T05:58:19Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": "2025-09-04T05:58:19Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.son.name value=이강지 conf=0.92"}
+{"ts": "2025-09-04T05:58:19Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-04T05:58:19Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hobby value=Helldivers 2 conf=0.98"}
+{"ts": "2025-09-04T05:58:19Z", "role": "sensitivity_downgrade", "text": "key=user.name high->low"}
+{"ts": "2025-09-04T05:58:19Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T05:58:19Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.name value=테스트맨이야 conf=0.99"}
+{"ts": "2025-09-04T05:58:19Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True ok=True"}
+{"ts": "2025-09-04T05:58:19Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True"}
+{"role": "delete", "key": "user.name", "ts": 1756965499.3417983, "text": "delete user.name", "existed": true, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T06:04:57Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756965897.0173454, "entity": "user", "kind": "preference", "value": "독서예요", "norm": "독서예요", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=독서예요", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:04:57Z", "role": "memory", "text": "CALL_REMEMBER key=user.hobby value=Helldivers 2"}
+{"ts": 1756965897.0478282, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:04:57Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=코딩"}
+{"ts": 1756965897.0751927, "entity": "user.son", "kind": "preference", "value": "코딩", "norm": "코딩", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=코딩", "meta": {"sensitivity": "low", "category": "코딩", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:04:57Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.key ok=True"}
+{"ts": 1756965897.111247, "entity": "system", "kind": "note", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 0.95, "text": "시스템 저장: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": 1756965897.1296887, "entity": "system", "kind": "delete", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 1.0, "text": "삭제: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:04:57Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756965897.1674333, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:04:57Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": 1756965897.205437, "entity": "user.son", "kind": "profile", "value": "김민수", "norm": "김민수", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.name=김민수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756965955.1500885, "entity": "user", "kind": "preference", "value": "독서예요", "norm": "독서예요", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=독서예요", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "memory", "text": "CALL_REMEMBER key=user.hobby value=Helldivers 2"}
+{"ts": 1756965955.182077, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=코딩"}
+{"ts": 1756965955.2003212, "entity": "user.son", "kind": "preference", "value": "코딩", "norm": "코딩", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=코딩", "meta": {"sensitivity": "low", "category": "코딩", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.key ok=True"}
+{"ts": 1756965955.2379205, "entity": "system", "kind": "note", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 0.95, "text": "시스템 저장: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": 1756965955.2589357, "entity": "system", "kind": "delete", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 1.0, "text": "삭제: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756965955.2992535, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:05:55Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": 1756965955.3347905, "entity": "user.son", "kind": "profile", "value": "김민수", "norm": "김민수", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.name=김민수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:07:25Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": "2025-09-04T06:07:25Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.son.name value=이강지 conf=0.92"}
+{"ts": "2025-09-04T06:07:25Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-04T06:07:25Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hobby value=Helldivers 2 conf=0.98"}
+{"ts": "2025-09-04T06:07:25Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=False"}
+{"role": "delete", "key": "user.name", "ts": 1756966045.9560251, "text": "delete user.name", "existed": false, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T06:07:42Z", "role": "summary", "text": "[SUMMARY] session_auto -> memory\\summaries\\1756966062_session_auto.md"}
+{"ts": "2025-09-04T06:07:42Z", "role": "summary", "text": "SUMMARY path=memory\\summaries\\1756966062_session_auto.md lines=1"}
+{"ts": "2025-09-04T06:16:21Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756966581.5882156, "entity": "user", "kind": "preference", "value": "독서예요", "norm": "독서예요", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=독서예요", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:16:21Z", "role": "memory", "text": "CALL_REMEMBER key=user.hobby value=Helldivers 2"}
+{"ts": 1756966581.6197736, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:16:21Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=코딩"}
+{"ts": 1756966581.6388736, "entity": "user.son", "kind": "preference", "value": "코딩", "norm": "코딩", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=코딩", "meta": {"sensitivity": "low", "category": "코딩", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:16:21Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.key ok=True"}
+{"ts": 1756966581.6767204, "entity": "system", "kind": "note", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 0.95, "text": "시스템 저장: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": 1756966581.6977074, "entity": "system", "kind": "delete", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 1.0, "text": "삭제: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:16:21Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756966581.7388327, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:16:21Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": 1756966581.7678452, "entity": "user.son", "kind": "profile", "value": "김민수", "norm": "김민수", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.name=김민수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T06:17:47Z", "role": "sensitivity_downgrade", "text": "key=user.son.name high->low"}
+{"ts": "2025-09-04T06:17:47Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": "2025-09-04T06:17:47Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.son.name value=이강지 conf=0.92"}
+{"ts": "2025-09-04T06:17:47Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-04T06:17:47Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hobby value=Helldivers 2 conf=0.98"}
+{"ts": "2025-09-04T06:17:47Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=False"}
+{"role": "delete", "key": "user.name", "ts": 1756966667.3874886, "text": "delete user.name", "existed": false, "evidence_path": "C:\\Users\\lee\\Desktop\\ai-lee\\memory\\kv.json"}
+{"ts": "2025-09-04T07:14:16Z", "role": "save", "text": "테스트 이벤트"}
+{"ts": "2025-09-04T10:44:14Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756982654.722984, "entity": "user", "kind": "preference", "value": "독서예요", "norm": "독서예요", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=독서예요", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T10:44:14Z", "role": "memory", "text": "CALL_REMEMBER key=user.hobby value=Helldivers 2"}
+{"ts": 1756982654.7549853, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "user", "conf": 0.9, "text": "사용자 입력: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T10:44:14Z", "role": "memory", "text": "CALL_REMEMBER key=user.son.hobby value=코딩"}
+{"ts": 1756982654.7749832, "entity": "user.son", "kind": "preference", "value": "코딩", "norm": "코딩", "source": "user", "conf": 0.9, "text": "사용자 입력: user.son.hobby=코딩", "meta": {"sensitivity": "low", "category": "코딩", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T10:44:14Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.key ok=True"}
+{"ts": 1756982654.8129838, "entity": "system", "kind": "note", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 0.95, "text": "시스템 저장: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": 1756982654.8323598, "entity": "system", "kind": "delete", "value": "삭제될값", "norm": "삭제될값", "source": "system", "conf": 1.0, "text": "삭제: test.key=삭제될값", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T10:44:14Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": 1756982654.8704758, "entity": "user", "kind": "preference", "value": "Helldivers 2", "norm": "Helldivers 2", "source": "system", "conf": 0.95, "text": "시스템 저장: user.hobby=Helldivers 2", "meta": {"sensitivity": "low", "category": "협동 슈터", "agent": "AI-LEE/0.1"}}
+{"ts": "2025-09-04T10:44:14Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.name ok=True"}
+{"ts": 1756982654.8975778, "entity": "user.son", "kind": "profile", "value": "김민수", "norm": "김민수", "source": "system", "conf": 0.95, "text": "시스템 저장: user.son.name=김민수", "meta": {"sensitivity": "low", "category": null, "agent": "AI-LEE/0.1"}}

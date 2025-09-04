@@ -22,13 +22,21 @@ thumbs.db
 desktop.ini
 
 # AI-LEE specific exclusions
-exports/**
-memory/**
-vault/**
-workspace/**
+exports/
+logs/
+temp_repo/
+vault/
+
+# memory outputs
+memory/summaries/
+memory/session_*.txt
+
+# databases and binaries
 *.sqlite
-*.sqlite-journal
-*.log
+*.db
+*.bin
+*.exe
+*.tgz
 
 # Environment and config
 .env

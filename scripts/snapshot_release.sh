@@ -8,7 +8,11 @@ SNAPTGZ="${SNAPDIR}/ai-lee_snapshot_${TS}.tgz"
 mkdir -p "$SNAPDIR"
 
 # 전체 스냅샷(tar.gz)
-tar --exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pycache__ --exclude=exports -czf "$SNAPTGZ" .
+tar --exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pycache__ \
+    --exclude=exports --exclude=logs --exclude=vault --exclude=temp_repo \
+    --exclude=memory/summaries --exclude=memory/session_*.txt \
+    --exclude='*.sqlite' --exclude='*.db' --exclude='*.tgz' --exclude='*.zip' --exclude='*.bin' \
+    -czf "$SNAPTGZ" .
 
 # gh 로그인 확인
 if ! gh auth status >/dev/null 2>&1; then

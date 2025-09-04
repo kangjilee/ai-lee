@@ -12,8 +12,8 @@ $DEST = Join-Path $ROOT ("temp_repo\code_" + $TS)
 New-Item -ItemType Directory -Force -Path $DEST | Out-Null
 
 # 1) 복사 규칙
-$defaultExcludes = @(".git",".venv","node_modules","__pycache__","exports","logs","vault","temp_repo")
-$defaultFileEx   = @("*.sqlite","*.db","*.bin","*.tgz","*.zip",".env",".env.*")
+$defaultExcludes = @(".git",".venv","node_modules","__pycache__","exports","logs","vault","temp_repo","memory/summaries")
+$defaultFileEx   = @("*.sqlite","*.db","*.bin","*.tgz","*.zip",".env",".env.*","memory/session_*.txt")
 
 # .publishignore 적용(선택)
 $pubIgnore = Join-Path $ROOT ".publishignore"

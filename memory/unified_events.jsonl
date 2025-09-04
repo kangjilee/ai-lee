@@ -1,0 +1,38 @@
+{"ts": "2025-09-03T09:39:34Z", "type": "kv_set", "data": {"key": "test.name", "value": "테스트유저", "previous": null}}
+{"ts": "2025-09-03T09:39:34Z", "type": "summary_created", "data": {"title": "테스트요약", "filename": "1756859974_테스트요약.md", "size": 14}}
+{"ts": "2025-09-03T09:43:37Z", "type": "kv_set", "data": {"key": "test.integration", "value": "통합테스트", "previous": null}}
+{"ts": "2025-09-03T09:43:48Z", "type": "kv_set", "data": {"key": "user.name", "value": "통합테스트사용자", "previous": null}}
+{"ts": "2025-09-03T09:43:48Z", "type": "summary_created", "data": {"title": "통합테스트요약", "filename": "1756860228_통합테스트요약.md", "size": 27}}
+{"ts": "2025-09-03T09:56:44Z", "type": "kv_set", "data": {"key": "user.name", "value": "게임하는거야", "previous": "통합테스트사용자"}}
+{"ts": "2025-09-03T09:59:58Z", "type": "summary_created", "data": {"title": "세션요약_manual_0903_0959", "filename": "1756861198_세션요약_manual_0903_095.md", "size": 502}}
+{"ts": "2025-09-03T10:01:23Z", "type": "summary_created", "data": {"title": "세션요약_manual_0903_1001", "filename": "1756861283_세션요약_manual_0903_100.md", "size": 238}}
+{"ts": "2025-09-03T10:07:03Z", "type": "kv_set", "data": {"key": "user.name", "value": "이강지", "previous": "게임하는거야"}}
+{"ts": "2025-09-03T10:07:03Z", "type": "kv_set", "data": {"key": "user.son.name", "value": "이은우", "previous": null}}
+{"ts": "2025-09-03T10:10:55Z", "type": "kv_set", "data": {"key": "user.test", "value": "테스트값", "previous": null}}
+{"ts": "2025-09-03T14:50:45Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.atomic ok=True"}
+{"ts": "2025-09-03T14:51:57Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.test_delete ok=True"}
+{"ts": "2025-09-03T14:52:05Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hometown ok=True"}
+{"ts": "2025-09-03T14:52:27Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.hometown existed=False"}
+{"ts": "2025-09-03T14:53:08Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hometown ok=True"}
+{"ts": "2025-09-03T14:53:28Z", "role": "auto_delete", "text": "CALL_VERIFIED_DELETE key=user.hometown existed=False"}
+{"ts": "2025-09-03T14:53:41Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=test.atomic ok=True"}
+{"ts": "2025-09-03T14:59:20Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.son.hobby ok=True"}
+{"ts": "2025-09-03T14:59:20Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.son.hobby value=코딩 conf=0.95"}
+{"ts": "2025-09-03T15:29:42Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-03T15:29:42Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.hobby value=Helldiver 2 conf=0.95"}
+{"ts": "2025-09-03T15:59:31Z", "role": "pending", "text": "PENDING key=user.hobby value=노는 것 conf=0.60 sens=low"}
+{"ts": "2025-09-03T15:59:31Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.hobby\", \"value\": \"노는 것\", \"confidence\": 0.6, \"sensitivity\": \"low\", \"consent\": true, \"reason\": \"확신도부족(0.60<0.8)\"}]}"}
+{"ts": "2025-09-03T16:03:00Z", "role": "summary", "text": "[SUMMARY] 세션요약_manual_0904_0103 -> memory\\summaries\\1756915380_세션요약_manual_0904_0103.md"}
+{"ts": "2025-09-04T01:10:09Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:10:15Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:10:15Z", "role": "verified_delete", "text": "CALL_VERIFIED_DELETE key=user.name existed=True ok=True"}
+{"ts": "2025-09-04T01:10:39Z", "role": "sensitivity_downgrade", "text": "key=user.name high->low"}
+{"ts": "2025-09-04T01:10:39Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:10:39Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.name value=김철수 conf=0.99"}
+{"ts": "2025-09-04T01:10:45Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:10:45Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.hobby ok=True"}
+{"ts": "2025-09-04T01:15:51Z", "role": "sensitivity_downgrade", "text": "key=user.name high->low"}
+{"ts": "2025-09-04T01:15:51Z", "role": "verified_save", "text": "CALL_VERIFIED_SAVE key=user.name ok=True"}
+{"ts": "2025-09-04T01:15:51Z", "role": "auto_save", "text": "CALL_VERIFIED_SAVE key=user.name value=이강지 conf=0.99"}
+{"ts": "2025-09-04T01:19:09Z", "role": "pending", "text": "PENDING key=user.hobby value=샌즈 conf=0.70 sens=low"}
+{"ts": "2025-09-04T01:19:09Z", "role": "pending", "text": "{\"pending_items\": [{\"key\": \"user.hobby\", \"value\": \"샌즈\", \"confidence\": 0.7, \"sensitivity\": \"low\", \"consent\": true, \"reason\": \"확신도부족(0.70<0.8)\"}]}"}

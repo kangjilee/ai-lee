@@ -1,0 +1,30 @@
+{
+  "user.son.name": {
+    "value": "이강지",
+    "ts": "2025-09-04T06:17:47Z",
+    "consent": true
+  },
+  "user.son.hobby": {
+    "value": "코딩",
+    "ts": "2025-09-03T11:50:25Z",
+    "consent": true
+  },
+  "user.hobby": {
+    "value": "Helldivers 2",
+    "ts": "2025-09-04T06:17:47Z",
+    "consent": true
+  },
+  "facts_top": [
+    "user.profile = 김철수 (신뢰도:1.1)",
+    "user.son.preference = 이름은 (신뢰도:1.1)",
+    "user.preference = 독서예요 (신뢰도:1.4)",
+    "system.note = 삭제될값 (신뢰도:1.4)",
+    "system.delete = 삭제될값 (신뢰도:1.5)",
+    "user.son.profile = 김민수 (신뢰도:1.4)"
+  ],
+  "preferences": {
+    "user.son/협동 슈터": 0.21742994775023705,
+    "user/협동 슈터": 1.0,
+    "user.son/코딩": 0.9785245541102305
+  }
+}

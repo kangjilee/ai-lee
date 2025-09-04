@@ -15,8 +15,8 @@ copy_include() {
   rsync -a --delete \
     --filter='dir-merge,- .gitignore' \
     --exclude='.git' \
-    $( [ "$SAFE" = "0" ] && printf -- "--exclude=%s " ".venv" "node_modules" "__pycache__" "exports" "logs" "vault" "temp_repo" ) \
-    $( [ "$SAFE" = "0" ] && printf -- "--exclude=%s " "*.sqlite" "*.db" "*.bin" "*.tgz" "*.zip" ".env" ".env.*" ) \
+    $( [ "$SAFE" = "0" ] && printf -- "--exclude=%s " ".venv" "node_modules" "__pycache__" "exports" "logs" "vault" "temp_repo" "memory/summaries" ) \
+    $( [ "$SAFE" = "0" ] && printf -- "--exclude=%s " "*.sqlite" "*.db" "*.bin" "*.tgz" "*.zip" ".env" ".env.*" "memory/session_*.txt" ) \
     $( for e in "${EXTRA[@]}"; do printf -- "--exclude=%s " "$e"; done ) \
     ./ "$DEST"/
 }

@@ -1,0 +1,52 @@
+{
+  "test.name": {
+    "value": "테스트유저",
+    "ts": "2025-09-03T09:39:34Z",
+    "consent": true
+  },
+  "test.integration": {
+    "value": "통합테스트",
+    "ts": "2025-09-03T09:43:37Z",
+    "consent": true
+  },
+  "user.son.name": {
+    "value": "이은우",
+    "ts": "2025-09-03T10:07:03Z",
+    "consent": true
+  },
+  "user.test": {
+    "value": "테스트값",
+    "ts": "2025-09-03T10:10:55Z",
+    "consent": true
+  },
+  "test.atomic": {
+    "value": "test_value",
+    "ts": "2025-09-03T14:53:41Z",
+    "consent": true
+  },
+  "user.test_delete": {
+    "value": "삭제될테스트값",
+    "ts": "2025-09-03T14:51:57Z",
+    "consent": true
+  },
+  "user.hometown": {
+    "value": "완도",
+    "ts": "2025-09-03T14:53:08Z",
+    "consent": true
+  },
+  "user.son.hobby": {
+    "value": "코딩",
+    "ts": "2025-09-03T14:59:20Z",
+    "consent": true
+  },
+  "user.hobby": {
+    "value": "Helldivers 2",
+    "ts": "2025-09-04T01:10:45Z",
+    "consent": true
+  },
+  "user.name": {
+    "value": "이강지",
+    "ts": "2025-09-04T01:15:51Z",
+    "consent": true
+  }
+}
