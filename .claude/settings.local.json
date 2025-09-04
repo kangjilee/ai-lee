@@ -71,7 +71,16 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
+      "Bash(powershell:*)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)"
     ],
     "deny": [],
     "ask": []
