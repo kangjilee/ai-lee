@@ -30,7 +30,8 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)",
       "Bash(chmod:*)",
       "Bash(gh api:*)",
-      "Bash(gh repo create:*)"
+      "Bash(gh repo create:*)",
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\.git\\hooks/**)"
     ],
     "deny": [],
     "ask": []
