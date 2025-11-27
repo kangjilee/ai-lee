@@ -80,7 +80,12 @@
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee/**)",
       "Bash(powershell:*)",
       "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
-      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)"
+      "Read(/C:\\Users\\lee\\Desktop\\ai-lee\\exports/**)",
+      "Bash(dir)",
+      "Bash(dir:*)",
+      "Bash(nul)",
+      "Bash(findstr:*)",
+      "Bash(del nul 2)"
     ],
     "deny": [],
     "ask": []

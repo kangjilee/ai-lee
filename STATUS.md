@@ -10,25 +10,17 @@
 ## Progress Tracking
 
 <!--AUTO:BEGIN-->
-**Milestone**: v0.4 | **Progress**: 100%
-**Status**: Repository Cleanup v2 Complete | Snapshot System Active
+**Milestone**: v0.2 | **Progress**: 100%
+**Status**: done: 8, doing: 0, todo: 0
 
-### Recent Major Updates (2025-09-04)
-- [21:37] **백업 & 상세 요약 생성** - backup-20250904-213651.tgz 생성
-- [21:28] **릴리즈/스냅샷 오퍼레이터 완료** - 3개 URL 업로드 성공
-- [20:04] **대청소 v2 완료** - exports 정리, 자동화 스크립트 8개 추가
-- [20:04] **테스트 시스템 정리** - 8개 파일 아카이브, 스모크 테스트 중심화
-
-### 현재 릴리즈 정보
-- **스냅샷 브랜치**: https://github.com/kangjilee/ai-lee-code-snapshots/tree/snap-20250904-212845
-- **전체 코드 Gist**: https://gist.github.com/kangjilee/22dfb429e91e96f5a62a559e7a0d46a6
-- **최근 패치 Gist**: https://gist.github.com/kangjilee/a94bf68ae8967f5da2f83061c16195aa
+### Recent Activity
+- [2025-11-27] Implemented persistent memory system (SQLite)
+- [2025-11-27] Added self.patch system with L2 approval guards
+- [2025-11-27] Created direct runner scripts for quick launch
 
 ### System Status
-- **최신 백업**: backup-20250904-213651.tgz (2025-09-04 21:36)
-- **Git Hook 시스템**: 트리거 기반 전환 완료 (자동 실행 → 태그 기반)
-- **exports 정리**: 100+ 파일 → 10개 백업만 보존
-- **Memory System**: KV: 7, Notes: 3, Events: 168
+- **Latest Backup**: backup-50-20250904-0035-시스템 테스트.zip (0.1MB, 2025-09-04 00:35)
+- **Memory System**: KV: 9, Notes: 30, Events: 276
 - **Approvals Pending**: 1 L2 items
 
 ### File Changes (Last 10)
